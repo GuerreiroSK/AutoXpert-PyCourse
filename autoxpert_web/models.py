@@ -3,7 +3,30 @@
 # trabalhar com os mesmos nomes. Cada elemento acrescenta aqui o que precisar.
 from datetime import date
 
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from extensions import db
+
+
+# UserMixin dá ao modelo os métodos que o Flask-Login precisa:
+# is_authenticated, is_active, is_anonymous e get_id().
+class Utilizador(UserMixin, db.Model):
+    __tablename__ = "utilizadores"
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(254), unique=True, nullable=False)
+    # Nunca se guarda a password: só o hash (com "sal" aleatório incluído)
+    password_hash = db.Column(db.String(256), nullable=False)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def __repr__(self):
+        return f"<Utilizador {self.email}>"
 
 
 class Cliente(db.Model):
