@@ -35,7 +35,8 @@ class TesteIntegracaoOrdemTrabalhoService(unittest.TestCase):
             "valor_novo": "Inspeção",
             "autor": "autor-indicado-na-interface",
         }
-        LogAlteracaoOTController(self.log_service, vista).registar_alteracao()
+        LogAlteracaoOTController(
+            self.log_service, vista, criar_token_teste(self)).registar_alteracao()
         vista.mostrar_mensagem.assert_called_once()
         vista.mostrar_erro.assert_not_called()
 

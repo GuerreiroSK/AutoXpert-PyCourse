@@ -6,7 +6,7 @@ from unittest import mock
 import bcrypt
 import jwt
 
-import auth
+from src import auth
 from tests.bd_testes.base_dados_teste import criar_conexao_vazia
 
 
@@ -17,7 +17,7 @@ class TesteAuth(unittest.TestCase):
         self.conexao = criar_conexao_vazia()
         # rounds=4 em vez de 12 só para os testes não demorarem (o resto é igual)
         original = bcrypt.gensalt
-        patcher = mock.patch("auth.bcrypt.gensalt",
+        patcher = mock.patch("src.auth.bcrypt.gensalt",
                              lambda rounds=12: original(4))
         patcher.start()
         self.addCleanup(patcher.stop)

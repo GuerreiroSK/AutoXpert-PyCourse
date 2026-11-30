@@ -39,7 +39,7 @@ class TesteLoginNoMain(unittest.TestCase):
                     side_effect=criar_autenticacao
                 ), \
                 patch(
-                    "auth.autenticar",
+                    "src.auth.autenticar",
                     side_effect=respostas_autenticacao
                 ) as aut, \
                 patch("tkinter.messagebox.showerror") as erro:

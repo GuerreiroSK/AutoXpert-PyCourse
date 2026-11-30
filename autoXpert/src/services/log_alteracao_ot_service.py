@@ -1,6 +1,8 @@
 
 from datetime import datetime
 
+import jwt
+
 from src.auth import validar_token
 from src.models.log_alteracao_ot_model import LogAlteracaoOT
 
@@ -14,6 +16,16 @@ class LogAlteracaoOTService:
         self.ot_repository = ot_repository
         self.token_sessao = token_sessao
 
+    def _autor_da_sessao(self):
+        # O autor vem SEMPRE do token (nunca de um dado vindo da interface).
+        # A biblioteca JWT levanta exceções próprias quando o token falta, está
+        # adulterado ou expirou; convertemo-las em ValueError para o resto da
+        # aplicação (controllers e views) as tratar como qualquer outro erro de regra.
+        try:
+            return validar_token(self.token_sessao)["sub"]
+        except jwt.InvalidTokenError:
+            raise ValueError("Sessão inválida ou expirada. Inicie sessão outra vez.")
+
     def registar_alteracao(
         self,
         id_ot,
@@ -23,7 +35,7 @@ class LogAlteracaoOTService:
         *,
         confirmar=True,
     ):
-        autor = validar_token(self.token_sessao)["sub"]
+        autor = self._autor_da_sessao()
 
         # Validar o ID da ordem de trabalho
         if id_ot <= 0:
