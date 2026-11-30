@@ -1,3 +1,4 @@
+import sqlite3
 from src.rbac import require_perfil
 
 
@@ -7,6 +8,29 @@ class LogAlteracaoOTController:
         self.log_service = log_service
         self.log_view = log_view
         self.token = token
+        
+    @require_perfil("administrador")
+    def registar_alteracao(self):
+        dados = self.log_view.pedir_dados_alteracao()
+
+        # O utilizador cancelou: não há nada a registar
+        if dados is None:
+            return
+
+        try:
+            self.log_service.registar_alteracao(
+                id_ot=dados["id_ot"],
+                campo_alterado=dados["campo_alterado"],
+                valor_anterior=dados["valor_anterior"],
+                valor_novo=dados["valor_novo"]
+            )
+
+            self.log_view.mostrar_mensagem(
+                "Alteração registada com sucesso!"
+            )
+
+        except (ValueError, RuntimeError, sqlite3.Error) as erro:
+            self.log_view.mostrar_erro(str(erro))
 
     @require_perfil("administrador")
     def consultar_alteracao(self):

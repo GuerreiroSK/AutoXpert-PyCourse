@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h1>Painel</h1>
+<div class="cartoes">
+    <a class="cartao" href="{{ url_for('clientes_lista') }}">
+        <div class="numero">{{ resumo.clientes }}</div><div class="rotulo">Clientes</div></a>
+    <a class="cartao" href="{{ url_for('viaturas_lista') }}">
+        <div class="numero">{{ resumo.viaturas }}</div><div class="rotulo">Viaturas</div></a>
+    <div class="cartao"><div class="numero">{{ resumo.tecnicos }}</div><div class="rotulo">Técnicos</div></div>
+    <div class="cartao"><div class="numero">{{ resumo.pecas }}</div><div class="rotulo">Peças</div></div>
+    <div class="cartao"><div class="numero">{{ resumo.ots_abertas }}</div><div class="rotulo">OTs em aberto</div></div>
+</div>
+{% endblock %}

@@ -22,6 +22,34 @@ class TestLogAlteracaoOTController(unittest.TestCase):
             token
         )
 
+    def test_registar_alteracao(self):
+        self.view.pedir_dados_alteracao.return_value = {
+            "id_ot": 1,
+            "campo_alterado": "estado",
+            "autor": "autor do formulário não é aceite",
+            "valor_anterior": "Pendente",
+            "valor_novo": "Concluída"
+        }
+
+        self.service.registar_alteracao.return_value = 1
+
+        self.controller.registar_alteracao()
+
+        # O controller chama o service com argumentos nomeados
+        self.service.registar_alteracao.assert_called_once_with(
+            id_ot=1,
+            campo_alterado="estado",
+            valor_anterior="Pendente",
+            valor_novo="Concluída"
+        )
+
+    def test_registar_alteracao_cancelada(self):
+        self.view.pedir_dados_alteracao.return_value = None
+
+        self.controller.registar_alteracao()
+
+        self.service.registar_alteracao.assert_not_called()
+
     def test_consultar_alteracao(self):
         self.view.pedir_id_log.return_value = 1
         self.service.consultar_alteracao.return_value = Mock()

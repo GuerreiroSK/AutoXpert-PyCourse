@@ -1,0 +1,113 @@
+# models.py — tabelas da app AutoXpert (versão web).
+# São as mesmas entidades da versão Tkinter (autoXpert/db/schema.sql), para o grupo
+# trabalhar com os mesmos nomes. Cada elemento acrescenta aqui o que precisar.
+from datetime import date
+
+from extensions import db
+
+
+class Cliente(db.Model):
+    __tablename__ = "clientes"
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(150), nullable=False)
+    nif = db.Column(db.String(9), unique=True)
+    telefone = db.Column(db.String(20))
+    email = db.Column(db.String(254))
+    morada = db.Column(db.String(250))
+    data_registo = db.Column(db.Date, default=date.today, nullable=False)
+
+    # Um cliente tem várias viaturas. "cliente" fica disponível em cada Viatura.
+    viaturas = db.relationship("Viatura", backref="cliente", lazy=True)
+
+    def __repr__(self):
+        return f"<Cliente {self.id}: {self.nome}>"
+
+
+class Viatura(db.Model):
+    __tablename__ = "viaturas"
+    id = db.Column(db.Integer, primary_key=True)
+    matricula = db.Column(db.String(10), unique=True, nullable=False)
+    marca = db.Column(db.String(50), nullable=False)
+    modelo = db.Column(db.String(50), nullable=False)
+    ano = db.Column(db.Integer)
+    cor = db.Column(db.String(30))
+    km_entrada = db.Column(db.Integer, default=0, nullable=False)
+    cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False)
+
+    ordens = db.relationship("OrdemTrabalho", backref="viatura", lazy=True)
+
+    def __repr__(self):
+        return f"<Viatura {self.matricula}>"
+
+
+class Tecnico(db.Model):
+    __tablename__ = "tecnicos"
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(150), nullable=False)
+    especialidade = db.Column(db.String(100))
+    custo_hora = db.Column(db.Float, default=0, nullable=False)
+    ativo = db.Column(db.Boolean, default=True, nullable=False)
+
+    ordens = db.relationship("OrdemTrabalho", backref="tecnico", lazy=True)
+
+    def __repr__(self):
+        return f"<Tecnico {self.id}: {self.nome}>"
+
+
+class Peca(db.Model):
+    __tablename__ = "pecas"
+    id = db.Column(db.Integer, primary_key=True)
+    referencia = db.Column(db.String(50), unique=True, nullable=False)
+    nome = db.Column(db.String(150), nullable=False)
+    stock_atual = db.Column(db.Integer, default=0, nullable=False)
+    stock_minimo = db.Column(db.Integer, default=0, nullable=False)
+    preco_compra = db.Column(db.Float, nullable=False)
+    preco_venda = db.Column(db.Float, nullable=False)
+    fornecedor = db.Column(db.String(150))
+
+    def __repr__(self):
+        return f"<Peca {self.referencia}>"
+
+
+class OrdemTrabalho(db.Model):
+    __tablename__ = "ordens_trabalho"
+    id = db.Column(db.Integer, primary_key=True)
+    viatura_id = db.Column(db.Integer, db.ForeignKey("viaturas.id"), nullable=False)
+    tecnico_id = db.Column(db.Integer, db.ForeignKey("tecnicos.id"), nullable=False)
+    data_entrada = db.Column(db.Date, default=date.today, nullable=False)
+    data_prev_saida = db.Column(db.Date, nullable=False)
+    data_saida_real = db.Column(db.Date)
+    estado = db.Column(db.String(30), default="Pendente", nullable=False)
+    descricao_avaria = db.Column(db.Text, nullable=False)
+    custo_total = db.Column(db.Float, default=0, nullable=False)
+
+    linhas = db.relationship("LinhaOT", backref="ordem", lazy=True,
+                             cascade="all, delete-orphan")
+    fatura = db.relationship("Fatura", backref="ordem", uselist=False)
+
+    def __repr__(self):
+        return f"<OrdemTrabalho {self.id} [{self.estado}]>"
+
+
+class LinhaOT(db.Model):
+    __tablename__ = "linhas_ot"
+    id = db.Column(db.Integer, primary_key=True)
+    ot_id = db.Column(db.Integer, db.ForeignKey("ordens_trabalho.id"), nullable=False)
+    tipo = db.Column(db.String(10), nullable=False)  # "mao_obra" ou "peca"
+    descricao = db.Column(db.String(250), nullable=False)
+    quantidade = db.Column(db.Float, nullable=False)
+    horas_trabalhadas = db.Column(db.Float)
+    preco_unitario = db.Column(db.Float, nullable=False)
+    peca_id = db.Column(db.Integer, db.ForeignKey("pecas.id"))
+
+
+class Fatura(db.Model):
+    __tablename__ = "faturas"
+    id = db.Column(db.Integer, primary_key=True)
+    ot_id = db.Column(db.Integer, db.ForeignKey("ordens_trabalho.id"),
+                      unique=True, nullable=False)
+    data_emissao = db.Column(db.Date, default=date.today, nullable=False)
+    valor_total = db.Column(db.Float, nullable=False)
+    pago = db.Column(db.Boolean, default=False, nullable=False)
+    data_pagamento = db.Column(db.Date)
+    metodo_pagamento = db.Column(db.String(30))
