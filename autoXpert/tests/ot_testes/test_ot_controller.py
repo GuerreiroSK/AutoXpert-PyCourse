@@ -8,7 +8,7 @@ from src.repositories.log_alteracao_ot_repository import LogAlteracaoOTRepositor
 from src.services.log_alteracao_ot_service import LogAlteracaoOTService
 from tests.auth_testes.token_teste import criar_token_teste
 from tests.bd_testes.base_dados_teste import criar_conexao_teste
-from auth import criar_token
+from src.auth import criar_token
 
 
 class TesteOrdemTrabalhoController(unittest.TestCase):

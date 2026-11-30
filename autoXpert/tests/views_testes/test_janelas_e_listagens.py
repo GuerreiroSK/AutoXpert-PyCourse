@@ -25,7 +25,7 @@ from src.views.fatura_view import FaturaView
 from src.views.ot_view import JanelaOTs
 from src.views.tema import aplicar_tema
 from tests.bd_testes.base_dados_teste import criar_conexao_teste
-from auth import criar_token
+from src.auth import criar_token
 
 
 class BaseTk(unittest.TestCase):

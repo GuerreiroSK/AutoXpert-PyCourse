@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
-from auth import autenticar, criar_token, registar_utilizador, validar_token
+from src.auth import autenticar, criar_token, registar_utilizador, validar_token
 
 from db.connection import inicializar_bd, get_connection
 

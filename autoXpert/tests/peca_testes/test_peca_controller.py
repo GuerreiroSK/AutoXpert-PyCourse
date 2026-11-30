@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 from src.controllers.peca_controller import PecaController
 from src.models.peca_model import Peca
-from auth import criar_token
+from src.auth import criar_token
 
 
 class TestPecaController(unittest.TestCase):
