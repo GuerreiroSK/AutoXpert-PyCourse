@@ -6,7 +6,7 @@ import unittest
 os.environ["AUTOXPERT_DB"] = "sqlite:///:memory:"
 
 from app import app, db  # noqa: E402
-from models import Cliente, Viatura  # noqa: E402
+from models import Cliente, Viatura, Utilizador  # noqa: E402
 
 
 class TesteBase(unittest.TestCase):
@@ -18,12 +18,22 @@ class TesteBase(unittest.TestCase):
         with app.app_context():
             db.drop_all()
             db.create_all()
+            utilizador = Utilizador(nome="Teste", email="teste@exemplo.pt")
+            utilizador.set_password("password-de-teste")
+            db.session.add(utilizador)
+            db.session.commit()
+            id_utilizador = utilizador.id
             ana = Cliente(nome="Ana Ferreira", nif="123456789")
             db.session.add(ana)
             db.session.flush()
             db.session.add(Viatura(matricula="AA-11-BB", marca="Renault",
                                    modelo="Clio", cliente_id=ana.id))
             db.session.commit()
+        # As páginas são protegidas: simulamos um utilizador com a sessão já iniciada
+        # (o fluxo de login em si é testado em test_auth.py)
+        with self.cliente_http.session_transaction() as sessao:
+            sessao["_user_id"] = str(id_utilizador)
+            sessao["_fresh"] = True
 
     def test_painel_mostra_contagens(self):
         resposta = self.cliente_http.get("/")

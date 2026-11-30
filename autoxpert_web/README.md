@@ -27,16 +27,36 @@ python3 app.py                      # abre em http://127.0.0.1:5000
 autoxpert_web/
 ├── app.py            # app Flask + rotas
 ├── extensions.py     # db = SQLAlchemy()  (evita importações circulares)
-├── models.py         # Cliente, Viatura, Tecnico, Peca, OrdemTrabalho, LinhaOT, Fatura
+├── models.py         # Utilizador, Cliente, Viatura, Tecnico, Peca, OrdemTrabalho, LinhaOT, Fatura
 ├── seed.py           # dados de exemplo
 ├── static/css/       # style.css (cores iguais às da versão Tkinter)
 ├── templates/        # base.html (navbar + mensagens) e uma pasta por módulo
-└── tests/            # testes unittest
+├── templates/auth/   # login.html e registo.html
+└── tests/            # testes unittest (test_base.py, test_auth.py)
 ```
 
 Para acrescentar um módulo novo (exemplo: técnicos): criar a rota em `app.py`, o template
 em `templates/tecnicos/lista.html` (com `{% extends "base.html" %}`) e a ligação na navbar de
 `templates/base.html`.
+
+## Autenticação (Flask-Login)
+
+- `/registo` cria a conta e inicia a sessão; `/login` entra; `/logout` termina a sessão.
+- As passwords são guardadas só como **hash** (`werkzeug.security`), nunca em texto.
+- Rotas protegidas com `@login_required`: o painel (`/`), `/clientes` e `/viaturas`.
+  Quem não tem sessão é enviado para `/login` e, depois de entrar, volta à página que queria.
+- **Para proteger uma rota nova**, basta pôr `@login_required` por baixo de `@app.route(...)`:
+
+```python
+@app.route("/tecnicos")
+@login_required
+def tecnicos_lista():
+    ...
+```
+
+- Nos templates, `current_user` é o utilizador da sessão (`current_user.nome`) e
+  `current_user.is_authenticated` diz se há sessão iniciada.
+- Os formulários usam `FlaskForm`, que já inclui proteção CSRF (`{{ form.hidden_tag() }}`).
 
 ## Testes
 

@@ -1,0 +1,194 @@
+# app.py — aplicação Flask do AutoXpert (gestão de oficina).
+# Arrancar (na pasta autoxpert_web/):  python3 app.py   ->  http://127.0.0.1:5000
+import os
+import secrets
+
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import (LoginManager, login_user, logout_user,
+                         login_required, current_user)
+from flask_wtf import FlaskForm
+from wtforms import StringField, PasswordField, BooleanField, SubmitField
+from wtforms.validators import DataRequired, Email, Length, EqualTo
+
+from extensions import db
+
+app = Flask(__name__)
+
+# Chave que assina os cookies de sessão. Vem da variável de ambiente AUTOXPERT_SECRET.
+# Se não existir geramos uma aleatória em cada arranque, em vez de escrever uma chave
+# no código (o repositório é público no GitHub e qualquer pessoa a podia usar para
+# forjar uma sessão). Consequência: ao reiniciar a app as sessões terminam.
+app.config["SECRET_KEY"] = os.environ.get("AUTOXPERT_SECRET") or secrets.token_hex(32)
+
+# SQLite: o ficheiro fica em instance/autoxpert.db (não vai para o Git).
+# AUTOXPERT_DB permite trocar a base de dados (os testes usam uma em memória).
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("AUTOXPERT_DB",
+                                                       "sqlite:///autoxpert.db")
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+
+# Os modelos são importados DEPOIS de db.init_app (como nas aulas)
+from models import (Cliente, Viatura, Tecnico, Peca,  # noqa: E402
+                    OrdemTrabalho, Utilizador)
+
+# ── Flask-Login ────────────────────────────────────────
+login_manager = LoginManager(app)
+# Para onde vai quem tenta abrir uma página protegida sem ter sessão iniciada
+login_manager.login_view = "auth_login"
+login_manager.login_message = "Por favor inicie sessão."
+login_manager.login_message_category = "warn"
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    # O Flask-Login guarda só o id na sessão e chama esta função a cada pedido
+    return db.session.get(Utilizador, int(user_id))
+
+
+# ── Formulários ────────────────────────────────────────
+def limpar_espacos(valor):
+    # Filtro dos campos de texto: tira os espaços do início e do fim ANTES de validar
+    # (quem copia o email de outro sítio traz muitas vezes um espaço a mais)
+    if valor is None:
+        return valor
+    return valor.strip()
+
+
+# FlaskForm acrescenta proteção CSRF a cada formulário (campo escondido com token)
+class RegistoForm(FlaskForm):
+    nome = StringField("Nome", filters=[limpar_espacos],
+                       validators=[DataRequired(message="O nome é obrigatório."),
+                                   Length(min=2, max=150)])
+    email = StringField("Email", filters=[limpar_espacos],
+                        validators=[DataRequired(message="O email é obrigatório."),
+                                    Email(message="Formato de email inválido."),
+                                    Length(max=254)])
+    password = PasswordField("Password", validators=[
+        DataRequired(message="A password é obrigatória."),
+        Length(min=8, max=128, message="A password deve ter entre 8 e 128 caracteres.")])
+    confirmar = PasswordField("Confirmar password", validators=[
+        DataRequired(message="Confirme a password."),
+        EqualTo("password", message="As passwords não coincidem.")])
+    submit = SubmitField("Registar")
+
+
+class LoginForm(FlaskForm):
+    email = StringField("Email", filters=[limpar_espacos],
+                        validators=[DataRequired(message="O email é obrigatório."),
+                                    Email(message="Formato de email inválido.")])
+    password = PasswordField("Password", validators=[DataRequired(message="A password é obrigatória.")])
+    lembrar = BooleanField("Manter sessão")
+    submit = SubmitField("Entrar")
+
+
+def destino_seguro(destino):
+    """Só aceita caminhos desta própria app (ex.: /clientes).
+
+    Porquê: o login pode voltar à página que o utilizador queria (?next=...). Sem esta
+    verificação, alguém podia enviar um link /login?next=https://site-falso.pt e o
+    utilizador, depois de entrar, era levado para um site falso."""
+    if destino and destino.startswith("/") and not destino.startswith("//") \
+            and "\\" not in destino:
+        return destino
+    return None
+
+
+# ── Rotas de autenticação ──────────────────────────────
+@app.route("/registo", methods=["GET", "POST"])
+def auth_registo():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
+    form = RegistoForm()
+    if form.validate_on_submit():
+        # O email é guardado em minúsculas: "Ana@x.pt" e "ana@x.pt" são a mesma conta
+        email = form.email.data.lower()
+        if Utilizador.query.filter_by(email=email).first():
+            flash("Email já registado.", "error")
+            return redirect(url_for("auth_registo"))
+        u = Utilizador(nome=form.nome.data, email=email)
+        u.set_password(form.password.data)
+        db.session.add(u)
+        db.session.commit()
+        login_user(u)
+        flash(f"Bem-vindo, {u.nome}!", "success")
+        return redirect(url_for("index"))
+    return render_template("auth/registo.html", form=form)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def auth_login():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
+    form = LoginForm()
+    if form.validate_on_submit():
+        u = Utilizador.query.filter_by(email=form.email.data.lower()).first()
+        # A mesma mensagem para "email não existe" e "password errada", para não
+        # revelar a quem tenta entrar que emails têm conta.
+        if u is None or not u.check_password(form.password.data):
+            flash("Email ou password incorretos.", "error")
+            return render_template("auth/login.html", form=form)
+        login_user(u, remember=form.lembrar.data)
+        # Extra: depois do login vai para o painel (ou para a página que queria abrir)
+        destino = destino_seguro(request.args.get("next"))
+        return redirect(destino or url_for("index"))
+    return render_template("auth/login.html", form=form)
+
+
+@app.route("/logout")
+@login_required
+def auth_logout():
+    logout_user()
+    flash("Sessão terminada.", "info")
+    return redirect(url_for("auth_login"))
+
+
+# ── Rotas da aplicação (protegidas: só com sessão iniciada) ──
+@app.route("/")
+@login_required
+def index():
+    """Painel: resumo da oficina."""
+    resumo = {
+        "clientes": Cliente.query.count(),
+        "viaturas": Viatura.query.count(),
+        "tecnicos": Tecnico.query.count(),
+        "pecas": Peca.query.count(),
+        "ots_abertas": OrdemTrabalho.query.filter(
+            OrdemTrabalho.estado != "Concluída").count(),
+    }
+    return render_template("index.html", resumo=resumo)
+
+
+@app.route("/clientes")
+@login_required
+def clientes_lista():
+    clientes = Cliente.query.order_by(Cliente.nome).all()
+    return render_template("clientes/lista.html", clientes=clientes)
+
+
+@app.route("/viaturas")
+@login_required
+def viaturas_lista():
+    viaturas = Viatura.query.order_by(Viatura.matricula).all()
+    return render_template("viaturas/lista.html", viaturas=viaturas)
+
+
+# ── Páginas de erro ────────────────────────────────────
+@app.errorhandler(403)
+def proibido(erro):
+    return render_template("403.html"), 403
+
+
+@app.errorhandler(404)
+def nao_encontrado(erro):
+    return render_template("404.html"), 404
+
+
+# Cria as tabelas que ainda não existem (não apaga nada). Se mudares as colunas de
+# um modelo, apaga instance/autoxpert.db para ser criado outra vez com o formato novo.
+with app.app_context():
+    db.create_all()
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

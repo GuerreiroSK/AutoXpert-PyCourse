@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sessão{% endblock %}
+{% block conteudo %}
+<div class="auth-box">
+    <h1>Iniciar Sessão</h1>
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="campo {{ 'erro' if form.email.errors else '' }}">
+            {{ form.email.label }}
+            {{ form.email(type="email", autofocus=true, autocomplete="username") }}
+            {% for e in form.email.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo {{ 'erro' if form.password.errors else '' }}">
+            {{ form.password.label }}
+            {{ form.password(autocomplete="current-password") }}
+            {% for e in form.password.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo-check">
+            {{ form.lembrar() }}
+            {{ form.lembrar.label }}
+        </div>
+        {{ form.submit(class="btn btn-primary btn-full") }}
+    </form>
+    <p class="auth-link">Sem conta? <a href="{{ url_for('auth_registo') }}">Registar</a></p>
+</div>
+{% endblock %}

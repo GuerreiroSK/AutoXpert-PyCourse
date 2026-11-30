@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Registo{% endblock %}
+{% block conteudo %}
+<div class="auth-box">
+    <h1>Criar Conta</h1>
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="campo {{ 'erro' if form.nome.errors else '' }}">
+            {{ form.nome.label }}
+            {{ form.nome(autofocus=true, autocomplete="name") }}
+            {% for e in form.nome.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo {{ 'erro' if form.email.errors else '' }}">
+            {{ form.email.label }}
+            {{ form.email(type="email", autocomplete="username") }}
+            {% for e in form.email.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo {{ 'erro' if form.password.errors else '' }}">
+            {{ form.password.label }}
+            {{ form.password(autocomplete="new-password") }}
+            {% for e in form.password.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo {{ 'erro' if form.confirmar.errors else '' }}">
+            {{ form.confirmar.label }}
+            {{ form.confirmar(autocomplete="new-password") }}
+            {% for e in form.confirmar.errors %}<span class="msg-erro">{{ e }}</span>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-primary btn-full") }}
+    </form>
+    <p class="auth-link">Já tem conta? <a href="{{ url_for('auth_login') }}">Iniciar sessão</a></p>
+</div>
+{% endblock %}
