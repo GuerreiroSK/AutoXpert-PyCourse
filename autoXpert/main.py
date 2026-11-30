@@ -1,3 +1,4 @@
+import os
 import tkinter as tk
 from tkinter import messagebox
 
@@ -99,7 +100,7 @@ class AplicacaoAutoXpert:
         self.utilizador_controller = UtilizadorController(self.utilizador_service, token)
 
         # Ordens de trabalho (o service das linhas usa o service das OTs)
-        log_service = LogAlteracaoOTService(log_repo, ot_repo)
+        log_service = LogAlteracaoOTService(log_repo, ot_repo, token)
         ot_service = OrdemTrabalhoService(ot_repo, log_service)
         linha_service = LinhaOTService(linha_repo, ot_service)
         self.ot_controller = OrdemTrabalhoController(ot_service, token)
