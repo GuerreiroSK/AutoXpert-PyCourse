@@ -7,6 +7,7 @@ from src.models.tecnico_model import Tecnico
 from src.repositories.tecnico_repository import TecnicoRepository
 from src.services.tecnico_service import TecnicoService
 from src.views.tecnico_view import TecnicoView
+from tests.auth_testes.token_teste import criar_token_teste
 from tests.bd_testes.base_dados_teste import criar_conexao_vazia
 
 
@@ -38,7 +39,8 @@ class TestTecnicoView(unittest.TestCase):
     def test_guardar_com_lista_preenchida_grava_e_mostra_novo_tecnico(self):
         conexao = criar_conexao_vazia()
         self.addCleanup(conexao.close)
-        controller = TecnicoController(TecnicoService(TecnicoRepository(conexao)))
+        controller = TecnicoController(TecnicoService(TecnicoRepository(conexao)),
+                                       criar_token_teste(self))
         controller.guardar({"nome": "Ana", "especialidade": "", "custo_hora": "20"}, True)
         pagina = TecnicoView(self.janela, controller)
         pagina.campos["nome"].set("Rui")
