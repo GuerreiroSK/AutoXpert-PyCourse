@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from src.controllers.viatura_controller import ViaturaController
 from src.models.viatura_model import Viatura
-from auth import criar_token
+from src.auth import criar_token
 
 
 class TestViaturaController(unittest.TestCase):

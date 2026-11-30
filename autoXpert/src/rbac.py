@@ -3,7 +3,7 @@ from functools import wraps
 
 import jwt
 
-from auth import validar_token
+from src.auth import validar_token
 
 
 def obter_perfil(token):

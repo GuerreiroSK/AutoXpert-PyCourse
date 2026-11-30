@@ -1,4 +1,4 @@
-from auth import validar_token
+from src.auth import validar_token
 from src.rbac import require_perfil
 
 

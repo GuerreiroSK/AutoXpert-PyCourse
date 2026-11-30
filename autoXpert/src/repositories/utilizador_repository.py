@@ -1,4 +1,4 @@
-from auth import registar_utilizador
+from src.auth import registar_utilizador
 
 class UtilizadorRepository:
     # Todo o SQL da tabela utilizadores.

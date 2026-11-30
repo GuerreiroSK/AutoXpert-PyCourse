@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 from src.controllers.tecnico_controller import TecnicoController
 from src.models.tecnico_model import Tecnico
-from auth import criar_token
+from src.auth import criar_token
 
 
 class TestTecnicoController(unittest.TestCase):

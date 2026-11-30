@@ -1,5 +1,5 @@
 
-from auth import PERFIS
+from src.auth import PERFIS
 
 
 class UtilizadorService:

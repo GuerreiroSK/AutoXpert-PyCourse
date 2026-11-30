@@ -5,7 +5,7 @@ from unittest.mock import Mock
 from src.controllers.log_alteracao_ot_controller import (
     LogAlteracaoOTController
 )
-from auth import criar_token
+from src.auth import criar_token
 
 
 class TestLogAlteracaoOTController(unittest.TestCase):
