@@ -5,6 +5,7 @@ from unittest.mock import Mock
 from src.controllers.log_alteracao_ot_controller import (
     LogAlteracaoOTController
 )
+from auth import criar_token
 
 
 class TestLogAlteracaoOTController(unittest.TestCase):
@@ -13,9 +14,12 @@ class TestLogAlteracaoOTController(unittest.TestCase):
         self.service = Mock()
         self.view = Mock()
 
+        token = criar_token("teste", "administrador")
+
         self.controller = LogAlteracaoOTController(
             self.service,
-            self.view
+            self.view,
+            token
         )
 
     def test_registar_alteracao(self):

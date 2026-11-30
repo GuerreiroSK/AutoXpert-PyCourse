@@ -10,6 +10,7 @@ from src.repositories.log_alteracao_ot_repository import LogAlteracaoOTRepositor
 from src.services.log_alteracao_ot_service import LogAlteracaoOTService
 from tests.bd_testes.base_dados_teste import criar_conexao_teste
 from tests.auth_testes.token_teste import criar_token_teste
+from auth import criar_token
 
 
 class TesteLinhaOTController(unittest.TestCase):
@@ -22,8 +23,9 @@ class TesteLinhaOTController(unittest.TestCase):
             LogAlteracaoOTRepository(self.conexao), repo_ot, criar_token_teste(self))
         ot_service = OrdemTrabalhoService(repo_ot, log_service)
         linha_service = LinhaOTService(LinhaOTRepository(self.conexao), ot_service)
-        self.ot_controller = OrdemTrabalhoController(ot_service)
-        self.controller = LinhaOTController(linha_service)
+        token = criar_token("teste", "administrador")
+        self.ot_controller = OrdemTrabalhoController(ot_service, token)
+        self.controller = LinhaOTController(linha_service, token)
 
     def tearDown(self):
         self.conexao.close()
