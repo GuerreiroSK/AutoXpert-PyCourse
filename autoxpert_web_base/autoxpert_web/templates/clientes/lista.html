@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block conteudo %}
+<h1>Clientes</h1>
+{% if clientes %}
+<table>
+    <thead><tr><th>Nome</th><th>NIF</th><th>Telefone</th><th>Email</th><th>Viaturas</th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+        <tr>
+            <td>{{ c.nome }}</td>
+            <td>{{ c.nif or "—" }}</td>
+            <td>{{ c.telefone or "—" }}</td>
+            <td>{{ c.email or "—" }}</td>
+            <td>{{ c.viaturas|length }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Ainda não há clientes. Para dados de exemplo, corre <code>python3 seed.py</code>.</p>
+{% endif %}
+{% endblock %}

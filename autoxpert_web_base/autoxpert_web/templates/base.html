@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Cada página personaliza o título -->
+    <title>{% block titulo %}AutoXpert{% endblock %} · AutoXpert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block css %}{% endblock %}
+</head>
+<body>
+    <!-- Barra de navegação: igual em todas as páginas, definida uma só vez -->
+    <nav class="navbar">
+        <div class="nav-brand"><a href="{{ url_for('index') }}">🔧 AutoXpert</a></div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}"
+                   class="{{ 'active' if request.endpoint == 'index' else '' }}">Painel</a></li>
+            <li><a href="{{ url_for('clientes_lista') }}"
+                   class="{{ 'active' if request.endpoint == 'clientes_lista' else '' }}">Clientes</a></li>
+            <li><a href="{{ url_for('viaturas_lista') }}"
+                   class="{{ 'active' if request.endpoint == 'viaturas_lista' else '' }}">Viaturas</a></li>
+            {% block nav_extra %}{% endblock %}
+        </ul>
+    </nav>
+
+    <!-- Mensagens flash: aparecem em qualquer página depois de um redirect -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for categoria, mensagem in messages %}
+                <div class="flash flash-{{ categoria }}">{{ mensagem }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        {% block conteudo %}<p>Esta página não tem conteúdo.</p>{% endblock %}
+    </main>
+
+    <footer><p>&copy; 2026 AutoXpert · Grupo 2 · UFCD 10789</p></footer>
+    {% block javascript %}{% endblock %}
+</body>
+</html>

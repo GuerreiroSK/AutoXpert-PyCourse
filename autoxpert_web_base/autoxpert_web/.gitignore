@@ -1,0 +1,9 @@
+# Base de dados local (cada pessoa cria a sua)
+instance/
+*.db
+
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.env

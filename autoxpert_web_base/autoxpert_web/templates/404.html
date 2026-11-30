@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block conteudo %}
+<h1>404 — Página não encontrada</h1>
+<p>Esta página não existe.</p>
+<p class="auth-link"><a href="{{ url_for('index') }}">Voltar ao painel</a></p>
+{% endblock %}

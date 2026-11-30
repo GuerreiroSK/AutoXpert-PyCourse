@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Viaturas{% endblock %}
+{% block conteudo %}
+<h1>Viaturas</h1>
+{% if viaturas %}
+<table>
+    <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Km</th><th>Cliente</th></tr></thead>
+    <tbody>
+    {% for v in viaturas %}
+        <tr>
+            <td>{{ v.matricula }}</td>
+            <td>{{ v.marca }}</td>
+            <td>{{ v.modelo }}</td>
+            <td>{{ v.ano or "—" }}</td>
+            <td>{{ v.km_entrada }}</td>
+            <td>{{ v.cliente.nome }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Ainda não há viaturas. Para dados de exemplo, corre <code>python3 seed.py</code>.</p>
+{% endif %}
+{% endblock %}
