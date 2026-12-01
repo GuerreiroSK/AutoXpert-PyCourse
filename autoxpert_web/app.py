@@ -10,7 +10,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo
 
-from extensions import db
+from extensions import db, migrate
 
 app = Flask(__name__)
 
@@ -27,10 +27,11 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("AUTOXPERT_DB",
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+migrate.init_app(app, db)
 
 # Os modelos são importados DEPOIS de db.init_app (como nas aulas)
 from models import (Cliente, Viatura, Tecnico, Peca,  # noqa: E402
-                    OrdemTrabalho, Utilizador)
+                    OrdemTrabalho, Utilizador, Servico)
 
 # ── Flask-Login ────────────────────────────────────────
 login_manager = LoginManager(app)
@@ -172,6 +173,42 @@ def viaturas_lista():
     viaturas = Viatura.query.order_by(Viatura.matricula).all()
     return render_template("viaturas/lista.html", viaturas=viaturas)
 
+@app.route("/servicos")
+@login_required
+def servicos_lista():
+    servicos = Servico.query.order_by(Servico.criado_em.desc()).all()
+    return render_template("servicos/lista.html", servicos=servicos)
+
+@app.route("/servicos/novo", methods=["GET", "POST"])
+@login_required
+def servico_novo():
+    if request.method == "POST":
+        descricao = request.form.get("descricao", "").strip()
+        custo = request.form.get("custo", type=float)
+        estado = request.form.get("estado", "pendente").strip()
+
+        if not descricao:
+            flash("A descrição é obrigatória.", "error")
+            return redirect(url_for("servico_novo"))
+
+        if custo is None or custo < 0:
+            flash("O custo deve ser um valor igual ou superior a zero.", "error")
+            return redirect(url_for("servico_novo"))
+
+        servico = Servico(
+            descricao=descricao,
+            custo=custo,
+            estado=estado or "pendente"
+        )
+
+        db.session.add(servico)
+        db.session.commit()
+
+        flash("Serviço adicionado com sucesso.", "success")
+        return redirect(url_for("servicos_lista"))
+
+    return render_template("servicos/novo.html")
+
 
 # ── Páginas de erro ────────────────────────────────────
 @app.errorhandler(403)
@@ -182,12 +219,6 @@ def proibido(erro):
 @app.errorhandler(404)
 def nao_encontrado(erro):
     return render_template("404.html"), 404
-
-
-# Cria as tabelas que ainda não existem (não apaga nada). Se mudares as colunas de
-# um modelo, apaga instance/autoxpert.db para ser criado outra vez com o formato novo.
-with app.app_context():
-    db.create_all()
 
 
 if __name__ == "__main__":
