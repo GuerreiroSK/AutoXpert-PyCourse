@@ -2,9 +2,10 @@
 {% block titulo %}Viaturas{% endblock %}
 {% block conteudo %}
 <h1>Viaturas</h1>
-<p style="margin-bottom: 16px;"><a class="btn btn-primary" href="{{ url_for('veiculos_novo') }}">+ Registar viatura</a></p>
+<p><a class="btn btn-primary" href="{{ url_for('veiculos_novo') }}">+ Registar viatura</a></p>
 {% if viaturas %}
-<table>
+<div class="table-responsive">
+<table class="table table-striped table-hover">
     <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Km</th><th>Cliente</th></tr></thead>
     <tbody>
     {% for v in viaturas %}
@@ -19,6 +20,7 @@
     {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p class="vazio">Ainda não há viaturas. Para dados de exemplo, corre <code>python3 seed.py</code>.</p>
 {% endif %}

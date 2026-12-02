@@ -1,0 +1,27 @@
+{# PESSOA B — tabela de orçamentos. Variáveis: orcamentos (lista), total_geral.
+   Falta: classes "table table-striped table-hover table-bordered" e usar o badge.
+   Não apagues os dois {% include %}: são o sítio das partes da Pessoa C. #}
+{% from "orcamentos/_estado_badge.html" import badge %}
+{% if orcamentos %}
+<table class="table mb-0">
+    <thead>
+        <tr><th>Nº</th><th>Cliente</th><th>Descrição</th><th>Data</th><th>Estado</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+    {% for o in orcamentos %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.cliente.nome }}</td>
+            <td>{{ o.descricao }}</td>
+            <td>{{ o.data.strftime("%d/%m/%Y") }}</td>
+            <td>{{ badge(o.estado) }}</td>
+            {% include "orcamentos/_celula_total.html" %}
+        </tr>
+    {% endfor %}
+    </tbody>
+    {% include "orcamentos/_rodape.html" %}
+</table>
+{% else %}
+<p class="vazio p-3 mb-0">Não há orçamentos{% if estado_filtro %} com o estado "{{ estado_filtro }}"{% endif %}.
+   Para dados de exemplo, corre <code>python3 seed.py</code>.</p>
+{% endif %}

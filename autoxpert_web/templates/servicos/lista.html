@@ -7,11 +7,12 @@
 <h1>Serviços</h1>
 
 <p>
-    <a href="{{ url_for('servico_novo') }}">Adicionar serviço</a>
+    <a class="btn btn-primary" href="{{ url_for('servico_novo') }}">Adicionar serviço</a>
 </p>
 
 {% if servicos %}
-<table>
+<div class="table-responsive">
+<table class="table table-striped table-hover">
     <thead>
         <tr>
             <th>Descrição</th>
@@ -31,6 +32,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p class="vazio">Ainda não existem serviços registados.</p>
 {% endif %}

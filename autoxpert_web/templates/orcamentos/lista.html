@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Orçamentos{% endblock %}
+{% block conteudo %}
+{# Passos 1 e 6 do enunciado: extends + card com card-header "Orçamentos".
+   Cada parte tem o seu ficheiro (parciais), para o grupo não mexer no mesmo sítio:
+     _filtro.html         -> Pessoa B (botões de filtro por estado)
+     _tabela.html         -> Pessoa B (tabela Bootstrap)
+     _estado_badge.html   -> Pessoa B (macro do badge)
+     _celula_total.html   -> Pessoa C (total de cada orçamento)
+     _rodape.html         -> Pessoa C (<tfoot> com o total geral) #}
+<div class="card shadow-sm">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold">Orçamentos</span>
+        {% include "orcamentos/_filtro.html" %}
+    </div>
+    {# table-responsive: em ecrãs pequenos a tabela ganha scroll horizontal em vez de
+       rebentar o layout (critério de Responsividade) #}
+    <div class="table-responsive">
+        {% include "orcamentos/_tabela.html" %}
+    </div>
+</div>
+{% endblock %}
