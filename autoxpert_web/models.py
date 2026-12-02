@@ -165,3 +165,13 @@ class Orcamento(db.Model):
 
     def __repr__(self):
         return f"<Orcamento {self.id} [{self.estado}] {self.total}>"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "cliente_id": self.cliente_id,
+            "descricao": self.descricao,
+            "data": self.data.isoformat() if self.data else None,
+            "estado": self.estado,
+            "total": self.total,
+        }
