@@ -13,3 +13,9 @@ orcamentos_api = Blueprint(
 def listar():
     items = Orcamento.query.all()
     return jsonify([item.to_dict() for item in items]), 200
+
+
+@orcamentos_api.route("/<int:id>", methods=["GET"])
+def detalhe(id):
+    item = Orcamento.query.get_or_404(id)
+    return jsonify(item.to_dict()), 200
