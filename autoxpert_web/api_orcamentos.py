@@ -51,3 +51,10 @@ def actualizar(id):
 
     db.session.commit()
     return jsonify(item.to_dict()), 200
+
+@orcamentos_api.route("/<int:id>", methods=["DELETE"])
+def apagar(id):
+    item = Orcamento.query.get_or_404(id)
+    db.session.delete(item)
+    db.session.commit()
+    return "", 204
