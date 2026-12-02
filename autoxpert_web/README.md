@@ -11,12 +11,18 @@ Na pasta `autoxpert_web/`:
 
 ```bash
 pip install -r requirements.txt     # (Ubuntu: usar um .venv, ou --break-system-packages)
+python -m flask --app app db upgrade
 python3 seed.py                     # opcional: dados de exemplo (clientes, viaturas, ...)
 python3 app.py                      # abre em http://127.0.0.1:5000
 ```
 
-- A base de dados é criada sozinha em `instance/autoxpert.db` (não vai para o Git).
-  **Se mudares as colunas de um modelo**, apaga esse ficheiro para ser criado outra vez.
+- As migrações criam a base de dados em `instance/autoxpert.db` (não vai para o Git).
+- **Não apagues a base de dados para atualizar modelos.** Quando alterares os modelos, cria uma migração:
+
+```bash
+python -m flask --app app db migrate -m "descrição da alteração"
+python -m flask --app app db upgrade
+```
 - A chave que assina as sessões vem da variável de ambiente `AUTOXPERT_SECRET`
   (`export AUTOXPERT_SECRET="uma-frase-longa-e-secreta"`). Se não existir, é gerada uma
   aleatória em cada arranque, e as sessões terminam sempre que a app reinicia.
@@ -26,12 +32,14 @@ python3 app.py                      # abre em http://127.0.0.1:5000
 ```
 autoxpert_web/
 ├── app.py            # app Flask + rotas
-├── extensions.py     # db = SQLAlchemy()  (evita importações circulares)
+├── extensions.py     # db = SQLAlchemy(), migrate = Migrate()
 ├── models.py         # Utilizador, Cliente, Viatura, Tecnico, Peca, OrdemTrabalho, LinhaOT, Fatura
 ├── seed.py           # dados de exemplo
 ├── static/css/       # style.css (cores iguais às da versão Tkinter)
 ├── templates/        # base.html (navbar + mensagens) e uma pasta por módulo
 ├── templates/auth/   # login.html e registo.html
+├── migrations/       # histórico de migrações da base de dados
+├── requirements.txt  # dependências do projeto
 └── tests/            # testes unittest (test_base.py, test_auth.py)
 ```
 

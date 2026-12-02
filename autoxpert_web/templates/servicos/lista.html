@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Serviços{% endblock %}
+
+{% block conteudo %}
+<h1>Serviços</h1>
+
+<p>
+    <a href="{{ url_for('servico_novo') }}">Adicionar serviço</a>
+</p>
+
+{% if servicos %}
+<table>
+    <thead>
+        <tr>
+            <th>Descrição</th>
+            <th>Custo (€)</th>
+            <th>Estado</th>
+            <th>Data de criação</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for servico in servicos %}
+        <tr>
+            <td>{{ servico.descricao }}</td>
+            <td>{{ "%.2f"|format(servico.custo) }}</td>
+            <td>{{ servico.estado }}</td>
+            <td>{{ servico.criado_em.strftime("%d/%m/%Y %H:%M") }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Ainda não existem serviços registados.</p>
+{% endif %}
+
+{% endblock %}
