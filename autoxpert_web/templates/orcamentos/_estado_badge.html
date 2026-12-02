@@ -1,5 +1,11 @@
-{# PESSOA B — macro do badge de estado. Uso (em _tabela.html):
-     {% from "orcamentos/_estado_badge.html" import badge %}   {{ badge(o.estado) }}
-   Falta: Aprovado -> "badge bg-success", Pendente -> "badge bg-warning text-dark",
-   Rejeitado -> "badge bg-danger". #}
-{% macro badge(estado) %}{{ estado }}{% endmacro %}
+{% macro badge(estado) %}
+    {% if estado == "Aprovado" %}
+        <span class="badge bg-success">Aprovado</span>
+    {% elif estado == "Pendente" %}
+        <span class="badge bg-warning text-dark">Pendente</span>
+    {% elif estado == "Rejeitado" %}
+        <span class="badge bg-danger">Rejeitado</span>
+    {% else %}
+        <span class="badge bg-secondary">{{ estado }}</span>
+    {% endif %}
+{% endmacro %}
