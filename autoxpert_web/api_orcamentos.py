@@ -19,3 +19,20 @@ def listar():
 def detalhe(id):
     item = Orcamento.query.get_or_404(id)
     return jsonify(item.to_dict()), 200
+
+@orcamentos_api.route("", methods=["POST"])
+def criar():
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "JSON inválido"}), 400
+
+    for campo in ("descricao", "valor", "estado"):
+        if campo not in dados:
+            return jsonify({"erro": f"Campo '{campo}' obrigatório"}), 422
+
+    item = Orcamento(**{
+        campo: dados[campo] for campo in ("descricao", "valor", "estado")
+    })
+    db.session.add(item)
+    db.session.commit()
+    return jsonify(item.to_dict()), 201
