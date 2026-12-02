@@ -134,3 +134,18 @@ class Fatura(db.Model):
     pago = db.Column(db.Boolean, default=False, nullable=False)
     data_pagamento = db.Column(db.Date)
     metodo_pagamento = db.Column(db.String(30))
+
+class Orcamento(db.Model):
+    __tablename__ = "orcamentos"
+    id = db.Column(db.Integer, primary_key=True)
+    descricao = db.Column(db.Text, nullable=False)
+    valor = db.Column(db.Float, nullable=False)
+    estado = db.Column(db.String(30), nullable=False)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "descricao": self.descricao,
+            "valor": self.valor,
+            "estado": self.estado,
+        }

@@ -31,6 +31,9 @@ db.init_app(app)
 # Os modelos são importados DEPOIS de db.init_app (como nas aulas)
 from models import (Cliente, Viatura, Tecnico, Peca,  # noqa: E402
                     OrdemTrabalho, Utilizador)
+from api_orcamentos import orcamentos_api  # noqa: E402
+
+app.register_blueprint(orcamentos_api)
 
 # ── Flask-Login ────────────────────────────────────────
 login_manager = LoginManager(app)
