@@ -11,7 +11,7 @@ from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo
 
 from extensions import db, migrate
-from forms import VeiculoForm
+from forms import OrcamentoForm, VeiculoForm
 
 app = Flask(__name__)
 
@@ -261,6 +261,29 @@ def orcamentos_lista():
     return render_template("orcamentos/lista.html", orcamentos=orcamentos,
                            total_geral=total_geral, estados=Orcamento.ESTADOS,
                            estado_filtro=estado)
+
+
+@app.route("/orcamentos/novo", methods=["GET", "POST"])
+@login_required
+def orcamentos_novo():
+    """Mostra e processa o formulário de criação de um orçamento."""
+    form = OrcamentoForm()
+    clientes = Cliente.query.order_by(Cliente.nome).all()
+    form.cliente_id.choices = [(cliente.id, cliente.nome) for cliente in clientes]
+
+    if form.validate_on_submit():
+        orcamento = Orcamento(
+            cliente_id=form.cliente_id.data,
+            descricao=form.descricao.data,
+            estado=form.estado.data,
+            total=form.total.data,
+        )
+        db.session.add(orcamento)
+        db.session.commit()
+        flash("Orçamento criado com sucesso!", "success")
+        return redirect(url_for("orcamentos_lista"))
+
+    return render_template("orcamentos/novo.html", form=form)
 
 
 # ── Páginas de erro ────────────────────────────────────

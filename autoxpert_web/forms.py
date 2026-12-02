@@ -3,8 +3,8 @@
 from datetime import date
 
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, StringField, SubmitField
-from wtforms.validators import DataRequired, Length, NumberRange
+from wtforms import FloatField, IntegerField, SelectField, StringField, SubmitField
+from wtforms.validators import DataRequired, InputRequired, Length, NumberRange
 
 
 def limpar_espacos(valor):
@@ -46,5 +46,33 @@ class VeiculoForm(FlaskForm):
     cliente_id = SelectField(
         "Cliente", coerce=int,
         validators=[DataRequired(message="Selecione o cliente da viatura.")],
+    )
+    submit = SubmitField("Guardar")
+
+
+class OrcamentoForm(FlaskForm):
+    """Formulário para criar um orçamento para um cliente existente."""
+
+    cliente_id = SelectField(
+        "Cliente", coerce=int,
+        validators=[DataRequired(message="Selecione o cliente do orçamento.")],
+    )
+    descricao = StringField(
+        "Descrição", filters=[limpar_espacos],
+        validators=[
+            DataRequired(message="A descrição é obrigatória."),
+            Length(max=250, message="A descrição pode ter no máximo 250 caracteres."),
+        ],
+    )
+    estado = SelectField(
+        "Estado", default="Pendente",
+        choices=[("Pendente", "Pendente"), ("Aprovado", "Aprovado"),
+                 ("Rejeitado", "Rejeitado")],
+    )
+    total = FloatField(
+        "Total (€)", validators=[
+            InputRequired(message="O total é obrigatório."),
+            NumberRange(min=0, message="O total não pode ser negativo."),
+        ],
     )
     submit = SubmitField("Guardar")

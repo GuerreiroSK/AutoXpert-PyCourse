@@ -1,0 +1,11 @@
+{# Macro reutilizável: desenha um campo de formulário WTForms com o rótulo,
+   o input e as mensagens de erro. Atributos extra (ex.: placeholder) passam
+   para o input. Uso: {{ campo(form.descricao, placeholder="...") }} #}
+{% macro campo(field) %}
+<div class="campo {% if field.errors %}erro{% endif %}">
+    {{ field.label }}
+    {{ field(class="form-control", **kwargs) }}
+    {% for erro in field.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+</div>
+{% endmacro %}
+
