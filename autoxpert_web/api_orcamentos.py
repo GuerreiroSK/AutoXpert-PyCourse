@@ -36,3 +36,18 @@ def criar():
     db.session.add(item)
     db.session.commit()
     return jsonify(item.to_dict()), 201
+
+@orcamentos_api.route("/<int:id>", methods=["PUT"])
+def actualizar(id):
+    item = Orcamento.query.get_or_404(id)
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "JSON inválido"}), 400
+
+    for campo in ("descricao", "valor", "estado"):
+        if campo in dados:
+            setattr(item, campo, dados[campo])
+
+    db.session.commit()
+    return jsonify(item.to_dict()), 200
