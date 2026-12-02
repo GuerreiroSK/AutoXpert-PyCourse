@@ -5,7 +5,7 @@
 <p>Preencha os dados da viatura e selecione o respetivo cliente.</p>
 
 {% if not form.cliente_id.choices %}
-    <div class="flash flash-warn">
+    <div class="alert alert-warning" role="alert">
         Ainda não existem clientes registados. Registe primeiro um cliente para poder associar-lhe uma viatura.
     </div>
 {% endif %}
@@ -44,6 +44,6 @@
     </div>
 
     {{ form.submit(class="btn btn-primary", disabled=not form.cliente_id.choices) }}
-    <a class="btn" href="{{ url_for('viaturas_lista') }}">Cancelar</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('viaturas_lista') }}">Cancelar</a>
 </form>
 {% endblock %}

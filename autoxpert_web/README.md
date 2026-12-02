@@ -39,6 +39,7 @@ autoxpert_web/
 ├── static/css/       # style.css (cores iguais às da versão Tkinter)
 ├── templates/        # base.html (navbar + mensagens) e uma pasta por módulo
 ├── templates/auth/   # login.html e registo.html
+├── templates/orcamentos/  # lista.html + parciais (_tabela, _filtro, _estado_badge, _celula_total, _rodape)
 ├── migrations/       # histórico de migrações da base de dados
 ├── requirements.txt  # dependências do projeto
 └── tests/            # testes unittest (test_base.py, test_auth.py)
@@ -69,6 +70,9 @@ def tecnicos_lista():
 
 - O registo de viaturas está disponível em `/veiculos/novo` e exige a seleção de um cliente
   já registado, porque a relação `Viatura.cliente_id` é obrigatória na base de dados.
+
+- A listagem de orçamentos está em `/orcamentos` (aceita `?estado=Pendente`).
+- O layout usa Bootstrap 5 por CDN (ver `base.html`); o `style.css` só tem o que é nosso.
 
 ## Testes
 

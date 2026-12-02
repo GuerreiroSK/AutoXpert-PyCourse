@@ -146,3 +146,22 @@ class Servico(db.Model):
 
     def __repr__(self):
         return f"<Servico {self.id}: {self.descricao}>"
+
+
+class Orcamento(db.Model):
+    __tablename__ = "orcamentos"
+    # Estados possíveis (o enunciado da Sessão 6 usa estes três)
+    ESTADOS = ("Aprovado", "Pendente", "Rejeitado")
+
+    id = db.Column(db.Integer, primary_key=True)
+    cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False)
+    descricao = db.Column(db.String(250), nullable=False)
+    data = db.Column(db.Date, default=date.today, nullable=False)
+    estado = db.Column(db.String(20), default="Pendente", nullable=False)
+    total = db.Column(db.Float, default=0, nullable=False)
+
+    # Um cliente tem vários orçamentos. "cliente" fica disponível em cada Orcamento.
+    cliente = db.relationship("Cliente", backref="orcamentos")
+
+    def __repr__(self):
+        return f"<Orcamento {self.id} [{self.estado}] {self.total}>"

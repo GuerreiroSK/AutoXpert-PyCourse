@@ -32,7 +32,7 @@ migrate.init_app(app, db)
 
 # Os modelos são importados DEPOIS de db.init_app (como nas aulas)
 from models import (Cliente, Viatura, Tecnico, Peca,  # noqa: E402
-                    OrdemTrabalho, Utilizador, Servico)
+                    OrdemTrabalho, Utilizador, Servico, Orcamento)
 
 # ── Flask-Login ────────────────────────────────────────
 login_manager = LoginManager(app)
@@ -239,6 +239,25 @@ def servico_novo():
         return redirect(url_for("servicos_lista"))
 
     return render_template("servicos/novo.html")
+
+
+@app.route("/orcamentos")
+@login_required
+def orcamentos_lista():
+    # Filtro por estado: /orcamentos?estado=Pendente. Qualquer valor que não seja um
+    # estado conhecido é ignorado (mostra todos), em vez de dar erro.
+    estado = request.args.get("estado")
+    if estado not in Orcamento.ESTADOS:
+        estado = None
+    consulta = Orcamento.query
+    if estado:
+        consulta = consulta.filter_by(estado=estado)
+    orcamentos = consulta.order_by(Orcamento.data.desc(), Orcamento.id.desc()).all()
+    # Soma dos orçamentos que estão a ser mostrados (respeita o filtro)
+    total_geral = sum(o.total for o in orcamentos)
+    return render_template("orcamentos/lista.html", orcamentos=orcamentos,
+                           total_geral=total_geral, estados=Orcamento.ESTADOS,
+                           estado_filtro=estado)
 
 
 # ── Páginas de erro ────────────────────────────────────

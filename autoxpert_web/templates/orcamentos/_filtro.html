@@ -1,0 +1,8 @@
+{# PESSOA B — filtro por estado.
+   Variáveis disponíveis: estados (Aprovado, Pendente, Rejeitado) e estado_filtro
+   (o estado escolhido, ou None = todos). A rota já filtra com /orcamentos?estado=X;
+   aqui só falta a interface (ex.: btn-group com um botão por estado + "Todos"). #}
+<div>
+    <a href="{{ url_for('orcamentos_lista') }}">Todos</a>
+    {% for e in estados %} | <a href="{{ url_for('orcamentos_lista', estado=e) }}">{{ e }}</a>{% endfor %}
+</div>

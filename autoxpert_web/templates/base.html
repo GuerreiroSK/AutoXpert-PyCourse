@@ -5,52 +5,73 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Cada página personaliza o título -->
     <title>{% block titulo %}AutoXpert{% endblock %} · AutoXpert</title>
+    <!-- Bootstrap 5 e Bootstrap Icons por CDN (Sessão 6). O nosso CSS vem DEPOIS,
+         para podermos ajustar cores sem mexer no Bootstrap. -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block css %}{% endblock %}
 </head>
 <body>
-    <!-- Barra de navegação: igual em todas as páginas, definida uma só vez -->
-    <nav class="navbar">
-        <div class="nav-brand"><a href="{{ url_for('index') }}">🔧 AutoXpert</a></div>
-        <ul class="nav-links">
-            {% if current_user.is_authenticated %}
-            <li><a href="{{ url_for('index') }}"
-                   class="{{ 'active' if request.endpoint == 'index' else '' }}">Painel</a></li>
-            <li><a href="{{ url_for('clientes_lista') }}"
-                   class="{{ 'active' if request.endpoint == 'clientes_lista' else '' }}">Clientes</a></li>
-            <li><a href="{{ url_for('viaturas_lista') }}"
-                   class="{{ 'active' if request.endpoint == 'viaturas_lista' else '' }}">Viaturas</a></li>
-            <li><a href="{{ url_for('veiculos_novo') }}"
-                   class="{{ 'active' if request.endpoint == 'veiculos_novo' else '' }}">Nova viatura</a></li>
-            <li><a href="{{ url_for('servicos_lista') }}"
-                   class="{{ 'active' if request.endpoint in ['servicos_lista', 'servico_novo'] else '' }}">Serviços</a></li>
-            <li class="nav-utilizador">{{ current_user.nome }}</li>
-            <li><a href="{{ url_for('auth_logout') }}">Sair</a></li>
-            {% else %}
-            <li><a href="{{ url_for('auth_login') }}"
-                   class="{{ 'active' if request.endpoint == 'auth_login' else '' }}">Entrar</a></li>
-            <li><a href="{{ url_for('auth_registo') }}"
-                   class="{{ 'active' if request.endpoint == 'auth_registo' else '' }}">Registar</a></li>
-            {% endif %}
-        </ul>
+    <!-- Barra de navegação: igual em todas as páginas, definida uma só vez.
+         navbar-expand-lg: em ecrãs pequenos fecha num botão "hambúrguer". -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-autoxpert">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">🔧 AutoXpert</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav me-auto">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'index' else '' }}"
+                        href="{{ url_for('index') }}">Painel</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'clientes_lista' else '' }}"
+                        href="{{ url_for('clientes_lista') }}">Clientes</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'viaturas_lista' else '' }}"
+                        href="{{ url_for('viaturas_lista') }}">Viaturas</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'veiculos_novo' else '' }}"
+                        href="{{ url_for('veiculos_novo') }}">Nova viatura</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ['servicos_lista', 'servico_novo'] else '' }}"
+                        href="{{ url_for('servicos_lista') }}">Serviços</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'orcamentos_lista' else '' }}"
+                        href="{{ url_for('orcamentos_lista') }}">Orçamentos</a></li>
+                {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item"><span class="navbar-text me-lg-3">
+                        <i class="bi bi-person-circle"></i> {{ current_user.nome }}</span></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth_logout') }}">Sair</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'auth_login' else '' }}"
+                        href="{{ url_for('auth_login') }}">Entrar</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'auth_registo' else '' }}"
+                        href="{{ url_for('auth_registo') }}">Registar</a></li>
+                {% endif %}
+                </ul>
+            </div>
+        </div>
     </nav>
 
-    <!-- Mensagens flash: aparecem em qualquer página depois de um redirect -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <div class="flash-container">
+    <main class="container my-4">
+        <!-- Mensagens flash: aparecem em qualquer página depois de um redirect.
+             As nossas categorias (error, warn) traduzem-se para as do Bootstrap. -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% for categoria, mensagem in messages %}
-                <div class="flash flash-{{ categoria }}">{{ mensagem }}</div>
+                <div class="alert alert-{{ {'error': 'danger', 'warn': 'warning'}.get(categoria, categoria) }}"
+                     role="alert">{{ mensagem }}</div>
             {% endfor %}
-        </div>
-        {% endif %}
-    {% endwith %}
+        {% endwith %}
 
-    <main class="container">
         {% block conteudo %}<p>Esta página não tem conteúdo.</p>{% endblock %}
     </main>
 
     <footer><p>&copy; 2026 AutoXpert · Grupo 2 · UFCD 10789</p></footer>
+    <!-- JavaScript do Bootstrap: necessário para o menu "hambúrguer" (e modals, tabs...) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     {% block javascript %}{% endblock %}
 </body>
 </html>
