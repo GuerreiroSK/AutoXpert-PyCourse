@@ -11,6 +11,7 @@ from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo
 
 from extensions import db, migrate
+from forms import VeiculoForm
 
 app = Flask(__name__)
 
@@ -172,6 +173,36 @@ def clientes_lista():
 def viaturas_lista():
     viaturas = Viatura.query.order_by(Viatura.matricula).all()
     return render_template("viaturas/lista.html", viaturas=viaturas)
+
+@app.route("/veiculos/novo", methods=["GET", "POST"])
+@login_required
+def veiculos_novo():
+    """Mostra e processa o formulário de registo de uma viatura de cliente."""
+    form = VeiculoForm()
+    clientes = Cliente.query.order_by(Cliente.nome).all()
+    form.cliente_id.choices = [(cliente.id, cliente.nome) for cliente in clientes]
+
+    if form.validate_on_submit():
+        # A matrícula é única na base de dados; verificamos antes de tentar guardar.
+        matricula = form.matricula.data.upper()
+        if Viatura.query.filter_by(matricula=matricula).first():
+            form.matricula.errors.append("Já existe uma viatura com esta matrícula.")
+            return render_template("veiculos/novo.html", form=form)
+
+        nova_viatura = Viatura(
+            matricula=matricula,
+            marca=form.marca.data,
+            modelo=form.modelo.data,
+            ano=form.ano.data,
+            cliente_id=form.cliente_id.data,
+        )
+        db.session.add(nova_viatura)
+        db.session.commit()
+        flash("Registo de veículo de cliente adicionado com sucesso!", "success")
+        return redirect(url_for("viaturas_lista"))
+
+    return render_template("veiculos/novo.html", form=form)
+
 
 @app.route("/servicos")
 @login_required

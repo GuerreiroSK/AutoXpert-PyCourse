@@ -2,6 +2,7 @@
 {% block titulo %}Viaturas{% endblock %}
 {% block conteudo %}
 <h1>Viaturas</h1>
+<p style="margin-bottom: 16px;"><a class="btn btn-primary" href="{{ url_for('veiculos_novo') }}">+ Registar viatura</a></p>
 {% if viaturas %}
 <table>
     <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Km</th><th>Cliente</th></tr></thead>

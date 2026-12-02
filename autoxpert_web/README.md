@@ -32,6 +32,7 @@ python -m flask --app app db upgrade
 ```
 autoxpert_web/
 ├── app.py            # app Flask + rotas
+├── forms.py          # formulários WTForms (inclui VeiculoForm)
 ├── extensions.py     # db = SQLAlchemy(), migrate = Migrate()
 ├── models.py         # Utilizador, Cliente, Viatura, Tecnico, Peca, OrdemTrabalho, LinhaOT, Fatura
 ├── seed.py           # dados de exemplo
@@ -65,6 +66,9 @@ def tecnicos_lista():
 - Nos templates, `current_user` é o utilizador da sessão (`current_user.nome`) e
   `current_user.is_authenticated` diz se há sessão iniciada.
 - Os formulários usam `FlaskForm`, que já inclui proteção CSRF (`{{ form.hidden_tag() }}`).
+
+- O registo de viaturas está disponível em `/veiculos/novo` e exige a seleção de um cliente
+  já registado, porque a relação `Viatura.cliente_id` é obrigatória na base de dados.
 
 ## Testes
 

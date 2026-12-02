@@ -20,6 +20,8 @@
                    class="{{ 'active' if request.endpoint == 'clientes_lista' else '' }}">Clientes</a></li>
             <li><a href="{{ url_for('viaturas_lista') }}"
                    class="{{ 'active' if request.endpoint == 'viaturas_lista' else '' }}">Viaturas</a></li>
+            <li><a href="{{ url_for('veiculos_novo') }}"
+                   class="{{ 'active' if request.endpoint == 'veiculos_novo' else '' }}">Nova viatura</a></li>
             <li><a href="{{ url_for('servicos_lista') }}"
                    class="{{ 'active' if request.endpoint in ['servicos_lista', 'servico_novo'] else '' }}">Serviços</a></li>
             <li class="nav-utilizador">{{ current_user.nome }}</li>

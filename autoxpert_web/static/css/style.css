@@ -69,7 +69,7 @@ tbody tr:nth-child(even) { background: #e8edf4; }
 /* ── Formulários ──────────────────────────────────── */
 .campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
 .campo label { font-weight: 600; font-size: .9rem; color: #1A3A5C; }
-.campo input {
+.campo input, .campo select {
     padding: 10px 12px;
     border: 1px solid #ccd3db;
     border-radius: 6px;
@@ -77,8 +77,8 @@ tbody tr:nth-child(even) { background: #e8edf4; }
     font-family: inherit;
     background: #fff;
 }
-.campo input:focus { outline: none; border-color: #2d527f; box-shadow: 0 0 0 3px rgba(45, 82, 127, .15); }
-.campo.erro input { border-color: #C0392B; }
+.campo input:focus, .campo select:focus { outline: none; border-color: #2d527f; box-shadow: 0 0 0 3px rgba(45, 82, 127, .15); }
+.campo.erro input, .campo.erro select { border-color: #C0392B; }
 .msg-erro { font-size: .82rem; color: #C0392B; font-weight: 500; }
 .campo-check { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
 .campo-check input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }

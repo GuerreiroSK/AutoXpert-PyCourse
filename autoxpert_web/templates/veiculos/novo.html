@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Novo registo de viatura{% endblock %}
+{% block conteudo %}
+<h1>Novo registo de veículo de cliente</h1>
+<p>Preencha os dados da viatura e selecione o respetivo cliente.</p>
+
+{% if not form.cliente_id.choices %}
+    <div class="flash flash-warn">
+        Ainda não existem clientes registados. Registe primeiro um cliente para poder associar-lhe uma viatura.
+    </div>
+{% endif %}
+
+<form method="POST" novalidate>
+    {{ form.hidden_tag() }} {# Token CSRF obrigatório #}
+
+    <div class="campo {% if form.matricula.errors %}erro{% endif %}">
+        {{ form.matricula.label }}
+        {{ form.matricula(class="form-control", placeholder="Ex.: AA-11-BB", maxlength="10") }}
+        {% for erro in form.matricula.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo {% if form.marca.errors %}erro{% endif %}">
+        {{ form.marca.label }}
+        {{ form.marca(class="form-control", placeholder="Ex.: Opel", maxlength="50") }}
+        {% for erro in form.marca.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo {% if form.modelo.errors %}erro{% endif %}">
+        {{ form.modelo.label }}
+        {{ form.modelo(class="form-control", placeholder="Ex.: Corsa", maxlength="50") }}
+        {% for erro in form.modelo.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo {% if form.ano.errors %}erro{% endif %}">
+        {{ form.ano.label }}
+        {{ form.ano(class="form-control", placeholder="Ex.: 2020", min="1886", max="2027") }}
+        {% for erro in form.ano.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo {% if form.cliente_id.errors %}erro{% endif %}">
+        {{ form.cliente_id.label }}
+        {{ form.cliente_id(class="form-control") }}
+        {% for erro in form.cliente_id.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    {{ form.submit(class="btn btn-primary", disabled=not form.cliente_id.choices) }}
+    <a class="btn" href="{{ url_for('viaturas_lista') }}">Cancelar</a>
+</form>
+{% endblock %}
