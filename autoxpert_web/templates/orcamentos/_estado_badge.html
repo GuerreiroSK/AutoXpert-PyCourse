@@ -1,0 +1,11 @@
+{% macro badge(estado) %}
+    {% if estado == "Aprovado" %}
+        <span class="badge bg-success">Aprovado</span>
+    {% elif estado == "Pendente" %}
+        <span class="badge bg-warning text-dark">Pendente</span>
+    {% elif estado == "Rejeitado" %}
+        <span class="badge bg-danger">Rejeitado</span>
+    {% else %}
+        <span class="badge bg-secondary">{{ estado }}</span>
+    {% endif %}
+{% endmacro %}

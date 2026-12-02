@@ -1,0 +1,18 @@
+
+<div class="btn-group btn-group-sm" role="group"
+     aria-label="Filtrar orçamentos por estado">
+
+    <a href="{{ url_for('orcamentos_lista') }}"
+       class="btn btn-outline-primary {% if not estado_filtro %}active{% endif %}">
+        Todos
+    </a>
+
+    {% for e in estados %}
+        <a href="{{ url_for('orcamentos_lista', estado=e) }}"
+           class="btn btn-outline-primary {% if estado_filtro == e %}active{% endif %}">
+            {{ e }}
+        </a>
+    {% endfor %}
+
+</div>
+

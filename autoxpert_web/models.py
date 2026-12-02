@@ -1,7 +1,7 @@
 # models.py — tabelas da app AutoXpert (versão web).
 # São as mesmas entidades da versão Tkinter (autoXpert/db/schema.sql), para o grupo
 # trabalhar com os mesmos nomes. Cada elemento acrescenta aqui o que precisar.
-from datetime import date
+from datetime import date, datetime
 
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -135,17 +135,43 @@ class Fatura(db.Model):
     data_pagamento = db.Column(db.Date)
     metodo_pagamento = db.Column(db.String(30))
 
+class Servico(db.Model):
+    __tablename__ = "servicos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    descricao = db.Column(db.String(300), nullable=False)
+    custo = db.Column(db.Float, default=0.0, nullable=False)
+    estado = db.Column(db.String(50), default="pendente", nullable=False)
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    def __repr__(self):
+        return f"<Servico {self.id}: {self.descricao}>"
+
+
 class Orcamento(db.Model):
     __tablename__ = "orcamentos"
+    # Estados possíveis (o enunciado da Sessão 6 usa estes três)
+    ESTADOS = ("Aprovado", "Pendente", "Rejeitado")
+
     id = db.Column(db.Integer, primary_key=True)
-    descricao = db.Column(db.Text, nullable=False)
-    valor = db.Column(db.Float, nullable=False)
-    estado = db.Column(db.String(30), nullable=False)
+    cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False)
+    descricao = db.Column(db.String(250), nullable=False)
+    data = db.Column(db.Date, default=date.today, nullable=False)
+    estado = db.Column(db.String(20), default="Pendente", nullable=False)
+    total = db.Column(db.Float, default=0, nullable=False)
+
+    # Um cliente tem vários orçamentos. "cliente" fica disponível em cada Orcamento.
+    cliente = db.relationship("Cliente", backref="orcamentos")
+
+    def __repr__(self):
+        return f"<Orcamento {self.id} [{self.estado}] {self.total}>"
 
     def to_dict(self):
         return {
             "id": self.id,
+            "cliente_id": self.cliente_id,
             "descricao": self.descricao,
-            "valor": self.valor,
+            "data": self.data.isoformat() if self.data else None,
             "estado": self.estado,
+            "total": self.total,
         }

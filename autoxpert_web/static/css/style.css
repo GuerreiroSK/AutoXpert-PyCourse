@@ -1,49 +1,12 @@
-/* style.css — estilo comum do AutoXpert web (mesmas cores da versão Tkinter) */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* style.css — só o que o Bootstrap não dá (cores do AutoXpert e componentes nossos).
+   Navbar, botões, tabelas, alertas e grelha vêm do Bootstrap 5 (ver base.html). */
 
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    background-color: #f2f4f7;
-    color: #333;
-}
-
-/* ── Barra de navegação ───────────────────────────── */
-.navbar {
-    background-color: #1A3A5C;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 56px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
-}
-.nav-brand a { color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 700; }
-.nav-links { list-style: none; display: flex; gap: 8px; align-items: center; }
-.nav-links a {
-    color: #cce0f5;
-    text-decoration: none;
-    padding: 6px 14px;
-    border-radius: 4px;
-    font-size: .95rem;
-    transition: background .15s;
-}
-.nav-links a:hover, .nav-links a.active { background: #2d527f; color: #fff; }
-.nav-utilizador { color: #cce0f5; font-size: .9rem; padding: 0 6px; }
-
-/* ── Conteúdo ─────────────────────────────────────── */
-.container { max-width: 960px; margin: 32px auto; padding: 0 24px; }
+body { background-color: #f2f4f7; color: #333; }
 h1 { color: #1A3A5C; margin-bottom: 20px; }
 h2 { color: #2d527f; margin: 24px 0 12px; }
 
-/* ── Mensagens (flash) ────────────────────────────── */
-.flash-container { max-width: 960px; margin: 16px auto 0; padding: 0 24px; }
-.flash { padding: 12px 16px; border-radius: 6px; margin-bottom: 8px; font-weight: 500; }
-.flash-success { background: #d4edda; color: #155724; border-left: 4px solid #1A7A4A; }
-.flash-error { background: #f8d7da; color: #721c24; border-left: 4px solid #C0392B; }
-.flash-warn { background: #fff3cd; color: #856404; border-left: 4px solid #C9960A; }
-.flash-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #1B8A9E; }
+/* Azul do AutoXpert na barra de navegação */
+.bg-autoxpert { background-color: #1A3A5C; }
 
 /* ── Painel ───────────────────────────────────────── */
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
@@ -57,19 +20,12 @@ h2 { color: #2d527f; margin: 24px 0 12px; }
 }
 .cartao .numero { font-size: 2rem; font-weight: 700; color: #1A3A5C; }
 .cartao .rotulo { color: #667085; }
-
-/* ── Tabelas ──────────────────────────────────────── */
-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, .07); }
-th { background: #1A3A5C; color: #fff; text-align: left; padding: 10px 14px; font-weight: 600; }
-td { padding: 10px 14px; border-top: 1px solid #e8edf4; }
-tbody tr:nth-child(even) { background: #e8edf4; }
 .vazio { color: #667085; padding: 24px 0; }
 
-/* ── Formulários ──────────────────────────────────── */
+/* ── Formulários (login/registo) ──────────────────── */
 .campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
 .campo label { font-weight: 600; font-size: .9rem; color: #1A3A5C; }
-.campo input {
+.campo input, .campo select {
     padding: 10px 12px;
     border: 1px solid #ccd3db;
     border-radius: 6px;
@@ -77,25 +33,11 @@ tbody tr:nth-child(even) { background: #e8edf4; }
     font-family: inherit;
     background: #fff;
 }
-.campo input:focus { outline: none; border-color: #2d527f; box-shadow: 0 0 0 3px rgba(45, 82, 127, .15); }
-.campo.erro input { border-color: #C0392B; }
+.campo input:focus, .campo select:focus { outline: none; border-color: #2d527f; box-shadow: 0 0 0 3px rgba(45, 82, 127, .15); }
+.campo.erro input, .campo.erro select { border-color: #C0392B; }
 .msg-erro { font-size: .82rem; color: #C0392B; font-weight: 500; }
 .campo-check { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
 .campo-check input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
-
-/* ── Botões ───────────────────────────────────────── */
-.btn {
-    display: inline-block;
-    padding: 10px 24px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-}
-.btn-primary { background: #1A3A5C; color: #fff; }
-.btn-primary:hover { background: #2d527f; }
 .btn-full { width: 100%; }
 
 /* ── Caixa de login / registo ─────────────────────── */

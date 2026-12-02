@@ -10,7 +10,8 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo
 
-from extensions import db
+from extensions import db, migrate
+from forms import VeiculoForm
 
 app = Flask(__name__)
 
@@ -27,10 +28,11 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("AUTOXPERT_DB",
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+migrate.init_app(app, db)
 
 # Os modelos são importados DEPOIS de db.init_app (como nas aulas)
 from models import (Cliente, Viatura, Tecnico, Peca,  # noqa: E402
-                    OrdemTrabalho, Utilizador)
+                    OrdemTrabalho, Utilizador, Servico, Orcamento)
 from api_orcamentos import orcamentos_api  # noqa: E402
 
 app.register_blueprint(orcamentos_api)
@@ -175,6 +177,91 @@ def viaturas_lista():
     viaturas = Viatura.query.order_by(Viatura.matricula).all()
     return render_template("viaturas/lista.html", viaturas=viaturas)
 
+@app.route("/veiculos/novo", methods=["GET", "POST"])
+@login_required
+def veiculos_novo():
+    """Mostra e processa o formulário de registo de uma viatura de cliente."""
+    form = VeiculoForm()
+    clientes = Cliente.query.order_by(Cliente.nome).all()
+    form.cliente_id.choices = [(cliente.id, cliente.nome) for cliente in clientes]
+
+    if form.validate_on_submit():
+        # A matrícula é única na base de dados; verificamos antes de tentar guardar.
+        matricula = form.matricula.data.upper()
+        if Viatura.query.filter_by(matricula=matricula).first():
+            form.matricula.errors.append("Já existe uma viatura com esta matrícula.")
+            return render_template("veiculos/novo.html", form=form)
+
+        nova_viatura = Viatura(
+            matricula=matricula,
+            marca=form.marca.data,
+            modelo=form.modelo.data,
+            ano=form.ano.data,
+            cliente_id=form.cliente_id.data,
+        )
+        db.session.add(nova_viatura)
+        db.session.commit()
+        flash("Registo de veículo de cliente adicionado com sucesso!", "success")
+        return redirect(url_for("viaturas_lista"))
+
+    return render_template("veiculos/novo.html", form=form)
+
+
+@app.route("/servicos")
+@login_required
+def servicos_lista():
+    servicos = Servico.query.order_by(Servico.criado_em.desc()).all()
+    return render_template("servicos/lista.html", servicos=servicos)
+
+@app.route("/servicos/novo", methods=["GET", "POST"])
+@login_required
+def servico_novo():
+    if request.method == "POST":
+        descricao = request.form.get("descricao", "").strip()
+        custo = request.form.get("custo", type=float)
+        estado = request.form.get("estado", "pendente").strip()
+
+        if not descricao:
+            flash("A descrição é obrigatória.", "error")
+            return redirect(url_for("servico_novo"))
+
+        if custo is None or custo < 0:
+            flash("O custo deve ser um valor igual ou superior a zero.", "error")
+            return redirect(url_for("servico_novo"))
+
+        servico = Servico(
+            descricao=descricao,
+            custo=custo,
+            estado=estado or "pendente"
+        )
+
+        db.session.add(servico)
+        db.session.commit()
+
+        flash("Serviço adicionado com sucesso.", "success")
+        return redirect(url_for("servicos_lista"))
+
+    return render_template("servicos/novo.html")
+
+
+@app.route("/orcamentos")
+@login_required
+def orcamentos_lista():
+    # Filtro por estado: /orcamentos?estado=Pendente. Qualquer valor que não seja um
+    # estado conhecido é ignorado (mostra todos), em vez de dar erro.
+    estado = request.args.get("estado")
+    if estado not in Orcamento.ESTADOS:
+        estado = None
+    consulta = Orcamento.query
+    if estado:
+        consulta = consulta.filter_by(estado=estado)
+    orcamentos = consulta.order_by(Orcamento.data.desc(), Orcamento.id.desc()).all()
+    # Soma dos orçamentos que estão a ser mostrados (respeita o filtro)
+    total_geral = sum(o.total for o in orcamentos)
+    return render_template("orcamentos/lista.html", orcamentos=orcamentos,
+                           total_geral=total_geral, estados=Orcamento.ESTADOS,
+                           estado_filtro=estado)
+
 
 # ── Páginas de erro ────────────────────────────────────
 @app.errorhandler(403)
@@ -185,12 +272,6 @@ def proibido(erro):
 @app.errorhandler(404)
 def nao_encontrado(erro):
     return render_template("404.html"), 404
-
-
-# Cria as tabelas que ainda não existem (não apaga nada). Se mudares as colunas de
-# um modelo, apaga instance/autoxpert.db para ser criado outra vez com o formato novo.
-with app.app_context():
-    db.create_all()
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ from src.models.peca_model import Peca
 from src.repositories.peca_repository import PecaRepository
 from src.services.peca_service import PecaService
 from src.views.peca_view import PecaView
+from tests.auth_testes.token_teste import criar_token_teste
 from tests.bd_testes.base_dados_teste import criar_conexao_vazia
 
 
@@ -56,7 +57,7 @@ class TestPecaView(unittest.TestCase):
         self.addCleanup(conexao.close)
         repositorio = PecaRepository(conexao)
         repositorio.inserir(Peca("REF1", "Filtro", 5.0, 9.0, 1, 2))
-        controller = PecaController(PecaService(repositorio))
+        controller = PecaController(PecaService(repositorio), criar_token_teste(self))
         pagina = PecaView(self.janela, controller)
         pagina.campos["referencia"].set("REF2")
         pagina.campos["nome"].set("Pastilhas")
