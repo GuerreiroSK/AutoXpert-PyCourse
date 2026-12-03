@@ -1,18 +1,15 @@
+<form method="get" action="{{ url_for('orcamentos_lista') }}">
+    <label for="estado">Estado:</label>
 
-<div class="btn-group btn-group-sm" role="group"
-     aria-label="Filtrar orçamentos por estado">
+    <select name="estado" id="estado" class="form-select">
+        <option value="">Todos</option>
 
-    <a href="{{ url_for('orcamentos_lista') }}"
-       class="btn btn-outline-primary {% if not estado_filtro %}active{% endif %}">
-        Todos
-    </a>
-
-    {% for e in estados %}
-        <a href="{{ url_for('orcamentos_lista', estado=e) }}"
-           class="btn btn-outline-primary {% if estado_filtro == e %}active{% endif %}">
+        {% for e in estados %}
+        <option value="{{ e }}" {% if estado_filtro == e %}selected{% endif %}>
             {{ e }}
-        </a>
-    {% endfor %}
+        </option>
+        {% endfor %}
+    </select>
 
-</div>
-
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+</form>

@@ -13,10 +13,11 @@
         <span class="fw-semibold">Orçamentos</span>
         {% include "orcamentos/_filtro.html" %}
     </div>
-    {# table-responsive: em ecrãs pequenos a tabela ganha scroll horizontal em vez de
-       rebentar o layout (critério de Responsividade) #}
+
     <div class="table-responsive">
         {% include "orcamentos/_tabela.html" %}
     </div>
+
+    {% include "orcamentos/_paginacao.html" %}
 </div>
 {% endblock %}
