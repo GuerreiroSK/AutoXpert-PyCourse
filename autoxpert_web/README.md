@@ -71,7 +71,14 @@ def tecnicos_lista():
 - O registo de viaturas está disponível em `/veiculos/novo` e exige a seleção de um cliente
   já registado, porque a relação `Viatura.cliente_id` é obrigatória na base de dados.
 
-- A listagem de orçamentos está em `/orcamentos` (aceita `?estado=Pendente`).
+- A listagem de orçamentos está em `/orcamentos` (aceita `?estado=Pendente`) e o formulário
+  de criação em `/orcamentos/novo`.
+- A API de orçamentos (`/api/orcamentos`: GET, POST, PUT, DELETE) exige sessão iniciada;
+  sem sessão responde `401` com `{"erro": "Sessão não iniciada"}`.
+- As fotos das viaturas ficam em `static/uploads/viaturas/` (não vão para o Git). Para
+  guardar uma foto usa `guardar_foto()` de `uploads.py`: só aceita JPG, PNG e WEBP, dá-lhe
+  um nome aleatório (UUID) e o limite é 2 MB. Na base de dados guarda-se só o nome
+  (`Viatura.foto_viatura`).
 - O layout usa Bootstrap 5 por CDN (ver `base.html`); o `style.css` só tem o que é nosso.
 
 ## Testes

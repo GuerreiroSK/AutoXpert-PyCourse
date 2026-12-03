@@ -1,5 +1,10 @@
-{# PESSOA C — rodapé da tabela. Variável: total_geral (soma do que está na lista).
-   Falta (passo 5): <tfoot> com a soma total em "display-6". #}
+{# PESSOA C — total geral dos orçamentos apresentados na tabela.
+   A variável total_geral é calculada na rota /orcamentos e respeita o filtro por estado. #}
 <tfoot>
-    <tr><td colspan="5">Total</td><td>{{ "%.2f"|format(total_geral) }} €</td></tr>
+    <tr>
+        <th colspan="5" scope="row" class="text-end align-middle">Total geral</th>
+        <td class="fw-bold text-end">
+            <span class="display-6">{{ "%.2f"|format(total_geral) }} €</span>
+        </td>
+    </tr>
 </tfoot>

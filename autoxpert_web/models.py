@@ -56,6 +56,9 @@ class Viatura(db.Model):
     cor = db.Column(db.String(30))
     km_entrada = db.Column(db.Integer, default=0, nullable=False)
     cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False)
+    # Nome do ficheiro da foto (ex.: "3f2a...c1.jpg") dentro de UPLOAD_FOLDER.
+    # Guarda-se só o nome, não o caminho completo, para a pasta poder mudar de sítio.
+    foto_viatura = db.Column(db.String(255), nullable=True)
 
     ordens = db.relationship("OrdemTrabalho", backref="viatura", lazy=True)
 
