@@ -10,7 +10,7 @@
     </div>
 {% endif %}
 
-<form method="POST" novalidate>
+<form method="POST" enctype="multipart/form-data" novalidate>
     {{ form.hidden_tag() }} {# Token CSRF obrigatório #}
 
     <div class="campo {% if form.matricula.errors %}erro{% endif %}">
@@ -37,10 +37,27 @@
         {% for erro in form.ano.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
     </div>
 
+    <div class="campo {% if form.km_entrada.errors %}erro{% endif %}">
+        {{ form.km_entrada.label }}
+        {{ form.km_entrada(class="form-control", placeholder="Ex.: 85000", min="0") }}
+        {% for erro in form.km_entrada.errors %}
+            <span class="msg-erro">{{ erro }}</span>
+        {% endfor %}
+    </div>
+
     <div class="campo {% if form.cliente_id.errors %}erro{% endif %}">
         {{ form.cliente_id.label }}
         {{ form.cliente_id(class="form-control") }}
         {% for erro in form.cliente_id.errors %}<span class="msg-erro">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo {% if form.foto.errors %}erro{% endif %}">
+        {{ form.foto.label }}
+        {{ form.foto(class="form-control", accept=".jpg,.jpeg,.png,.webp") }}
+        {% for erro in form.foto.errors %}
+            <span class="msg-erro">{{ erro }}</span>
+        {% endfor %}
+        <small class="text-muted">Formatos permitidos: JPG, JPEG, PNG e WEBP. Opcional.</small>
     </div>
 
     {{ form.submit(class="btn btn-primary", disabled=not form.cliente_id.choices) }}

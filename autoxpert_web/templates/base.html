@@ -32,8 +32,6 @@
                         href="{{ url_for('clientes_lista') }}">Clientes</a></li>
                     <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'viaturas_lista' else '' }}"
                         href="{{ url_for('viaturas_lista') }}">Viaturas</a></li>
-                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'veiculos_novo' else '' }}"
-                        href="{{ url_for('veiculos_novo') }}">Nova viatura</a></li>
                     <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ['servicos_lista', 'servico_novo'] else '' }}"
                         href="{{ url_for('servicos_lista') }}">Serviços</a></li>
                     <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'orcamentos_lista' else '' }}"

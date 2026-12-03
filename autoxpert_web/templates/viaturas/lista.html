@@ -6,7 +6,17 @@
 {% if viaturas %}
 <div class="table-responsive">
 <table class="table table-striped table-hover">
-    <thead><tr><th>Matrícula</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Km</th><th>Cliente</th></tr></thead>
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Ano</th>
+            <th>Km</th>
+            <th>Cliente</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
     <tbody>
     {% for v in viaturas %}
         <tr>
@@ -16,6 +26,12 @@
             <td>{{ v.ano or "—" }}</td>
             <td>{{ v.km_entrada }}</td>
             <td>{{ v.cliente.nome }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary"
+                href="{{ url_for('viaturas_detalhe', viatura_id=v.id) }}">
+                    Ver
+                </a>
+            </td>
         </tr>
     {% endfor %}
     </tbody>
