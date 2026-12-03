@@ -1,6 +1,7 @@
 from datetime import date
 
 from flask import Blueprint, jsonify, request
+from flask_login import current_user
 
 from extensions import db
 from models import Cliente, Orcamento
@@ -9,6 +10,16 @@ from models import Cliente, Orcamento
 orcamentos_api = Blueprint(
     "orcamentos_api", __name__, url_prefix="/api/orcamentos"
 )
+
+@orcamentos_api.before_request
+def exigir_sessao():
+    # Corre antes de TODAS as rotas deste blueprint, por isso a proteção fica num só
+    # sítio (e uma rota nova, acrescentada depois, já nasce protegida).
+    # Numa API devolvemos 401 em JSON, em vez de redirecionar para a página de login
+    # como o @login_required faria (quem chama a API não é um browser a navegar).
+    if not current_user.is_authenticated:
+        return jsonify({"erro": "Sessão não iniciada"}), 401
+
 
 CAMPOS = ("cliente_id", "descricao", "estado", "total", "data")
 OBRIGATORIOS = ("cliente_id", "descricao", "estado", "total")
