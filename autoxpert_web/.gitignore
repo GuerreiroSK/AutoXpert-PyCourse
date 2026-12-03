@@ -7,3 +7,7 @@ __pycache__/
 .venv/
 .vscode/
 .env
+
+# Fotos enviadas pelos utilizadores (cada pessoa tem as suas)
+static/uploads/viaturas/*
+!static/uploads/viaturas/.gitkeep

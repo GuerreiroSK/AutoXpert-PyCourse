@@ -27,6 +27,12 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("AUTOXPERT_DB",
                                                        "sqlite:///autoxpert.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Fotos das viaturas: ficam em static/uploads/viaturas/ (a pasta existe no Git só com
+# um .gitkeep; as fotos em si estão no .gitignore). MAX_CONTENT_LENGTH faz o Flask
+# recusar (erro 413) qualquer pedido com mais de 2 MB, antes de o ficheiro ser lido.
+app.config["UPLOAD_FOLDER"] = os.path.join(app.static_folder, "uploads", "viaturas")
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+
 db.init_app(app)
 migrate.init_app(app, db)
 
@@ -290,6 +296,13 @@ def orcamentos_novo():
 @app.errorhandler(403)
 def proibido(erro):
     return render_template("403.html"), 403
+
+
+@app.errorhandler(413)
+def ficheiro_grande_demais(erro):
+    # Em vez de uma página de erro seca, volta à página anterior com uma mensagem
+    flash("O ficheiro é demasiado grande (máximo 2 MB).", "error")
+    return redirect(request.referrer or url_for("index"))
 
 
 @app.errorhandler(404)
