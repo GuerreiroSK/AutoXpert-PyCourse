@@ -267,19 +267,25 @@ def servico_novo():
 def orcamentos_lista():
     # Filtro por estado: /orcamentos?estado=Pendente. Qualquer valor que não seja um
     # estado conhecido é ignorado (mostra todos), em vez de dar erro.
-    estado = request.args.get("estado")
+    estado = request.args.get("estado", "")
     if estado not in Orcamento.ESTADOS:
         estado = None
     consulta = Orcamento.query
     if estado:
         consulta = consulta.filter_by(estado=estado)
-    orcamentos = consulta.order_by(Orcamento.data.desc(), Orcamento.id.desc()).all()
+    pagina = request.args.get("pagina", 1, type=int)
+    paginacao = consulta.order_by(
+        Orcamento.data.desc(), Orcamento.id.desc()
+    ).paginate(page=pagina, per_page=8, error_out=False)
+    orcamentos = paginacao.items
     # Soma dos orçamentos que estão a ser mostrados (respeita o filtro)
-    total_geral = sum(o.total for o in orcamentos)
+    total_geral = consulta.with_entities(
+        db.func.coalesce(db.func.sum(Orcamento.total), 0)
+    ).scalar()
     return render_template("orcamentos/lista.html", orcamentos=orcamentos,
+                           paginacao=paginacao,
                            total_geral=total_geral, estados=Orcamento.ESTADOS,
                            estado_filtro=estado)
-
 
 @app.route("/orcamentos/novo", methods=["GET", "POST"])
 @login_required

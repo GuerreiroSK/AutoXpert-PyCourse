@@ -27,8 +27,14 @@ ORCAMENTOS = [
     ("123456789", "Substituição de pastilhas de travão", "Pendente", 95.50),
     ("234567891", "Correia de distribuição", "Rejeitado", 420.00),
     ("345678912", "Diagnóstico elétrico", "Pendente", 60.00),
+    ("123456789", "Troca de pneus", "Pendente", 240.00),
+    ("123456789", "Alinhamento da direção", "Pendente", 45.00),
+    ("234567891", "Substituição da bateria", "Pendente", 120.00),
+    ("234567891", "Revisão do ar condicionado", "Pendente", 85.00),
+    ("345678912", "Substituição de amortecedores", "Pendente", 310.00),
+    ("345678912", "Troca de filtro de ar", "Pendente", 30.00),
+    ("123456789", "Verificação dos travões", "Pendente", 55.00),
 ]
-
 
 def main():
     with app.app_context():
