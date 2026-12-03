@@ -32,6 +32,7 @@ class TesteFormularioViatura(unittest.TestCase):
             "marca": "Opel",
             "modelo": "Corsa",
             "ano": "2020",
+            "km_entrada": "50000",
             "cliente_id": str(self.cliente_id),
         }
 
@@ -54,6 +55,7 @@ class TesteFormularioViatura(unittest.TestCase):
             viatura = Viatura.query.filter_by(matricula="AA-11-BB").first()
             self.assertIsNotNone(viatura)
             self.assertEqual(viatura.cliente.nome, "Ana Ferreira")
+            self.assertEqual(viatura.km_entrada, 50000)
 
     def test_campos_obrigatorios_sao_validados(self):
         resposta = self.http.post("/veiculos/novo", data={})
@@ -95,6 +97,39 @@ class TesteFormularioViatura(unittest.TestCase):
         # Com FlaskForm (sem CSRFProtect global) um token em falta não dá erro 400:
         # o formulário fica inválido, a página volta a abrir e NADA é guardado.
         self.assertEqual(resposta.status_code, 200)
+        with app.app_context():
+            self.assertEqual(Viatura.query.count(), 0)
+
+    def test_zero_quilometros_e_aceite(self):
+        dados = self.dados_validos()
+        dados["km_entrada"] = "0"
+
+        resposta = self.http.post(
+            "/veiculos/novo",
+            data=dados,
+            follow_redirects=True
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        with app.app_context():
+            viatura = Viatura.query.filter_by(matricula="AA-11-BB").first()
+            self.assertIsNotNone(viatura)
+            self.assertEqual(viatura.km_entrada, 0)
+
+    def test_quilometros_negativos_sao_rejeitados(self):
+        dados = self.dados_validos()
+        dados["km_entrada"] = "-100"
+
+        resposta = self.http.post("/veiculos/novo", data=dados)
+        html = resposta.get_data(as_text=True)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn(
+            "Os quilómetros não podem ser negativos.",
+            html
+        )
+
         with app.app_context():
             self.assertEqual(Viatura.query.count(), 0)
 

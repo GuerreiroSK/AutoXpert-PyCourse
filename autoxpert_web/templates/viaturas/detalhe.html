@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Detalhe da viatura{% endblock %}
+
+{% block conteudo %}
+<h1>Detalhe da viatura</h1>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">{{ viatura.marca }} {{ viatura.modelo }}</h5>
+
+        <p><strong>Matrícula:</strong> {{ viatura.matricula }}</p>
+        <p><strong>Ano:</strong> {{ viatura.ano or "—" }}</p>
+        <p><strong>Quilómetros:</strong> {{ viatura.km_entrada }}</p>
+        <p><strong>Cliente:</strong> {{ viatura.cliente.nome }}</p>
+
+        <hr>
+
+        <h5>Fotografia</h5>
+
+        {% if viatura.foto_viatura %}
+            {% set caminho_foto = url_for('static', filename='uploads/viaturas/' ~ viatura.foto_viatura) %}
+
+            <img src="{{ caminho_foto }}"
+                 class="img-thumbnail"
+                 alt="Fotografia da viatura"
+                 style="max-width: 300px; cursor: pointer;"
+                 data-bs-toggle="modal"
+                 data-bs-target="#modalFoto">
+
+            <div class="modal fade" id="modalFoto" tabindex="-1"
+                 aria-labelledby="modalFotoLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalFotoLabel">
+                                Fotografia da viatura
+                            </h5>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Fechar"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img src="{{ caminho_foto }}"
+                                 class="img-fluid"
+                                 alt="Fotografia ampliada da viatura">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Esta viatura ainda não tem fotografia.</p>
+        {% endif %}
+
+        <a href="{{ url_for('viaturas_lista') }}"
+           class="btn btn-secondary mt-3">
+            Voltar às viaturas
+        </a>
+    </div>
+</div>
+{% endblock %}

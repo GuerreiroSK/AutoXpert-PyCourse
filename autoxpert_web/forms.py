@@ -3,6 +3,7 @@
 from datetime import date
 
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
 from wtforms import FloatField, IntegerField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, InputRequired, Length, NumberRange
 
@@ -43,9 +44,26 @@ class VeiculoForm(FlaskForm):
                         message="Introduza um ano válido."),
         ],
     )
+    km_entrada = IntegerField(
+        "Quilómetros atuais",
+        default=0,
+        validators=[
+            InputRequired(message="Os quilómetros são obrigatórios."),
+            NumberRange(min=0, message="Os quilómetros não podem ser negativos."),
+        ],
+    )
     cliente_id = SelectField(
         "Cliente", coerce=int,
         validators=[DataRequired(message="Selecione o cliente da viatura.")],
+    )
+    foto = FileField(
+        "Fotografia da viatura",
+        validators=[
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp"],
+                "A fotografia deve estar em formato JPG, JPEG, PNG ou WEBP.",
+                ),
+            ],
     )
     submit = SubmitField("Guardar")
 

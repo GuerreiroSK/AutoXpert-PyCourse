@@ -12,6 +12,7 @@ from wtforms.validators import DataRequired, Email, Length, EqualTo
 
 from extensions import db, migrate
 from forms import OrcamentoForm, VeiculoForm
+from uploads import guardar_foto
 
 app = Flask(__name__)
 
@@ -183,6 +184,12 @@ def viaturas_lista():
     viaturas = Viatura.query.order_by(Viatura.matricula).all()
     return render_template("viaturas/lista.html", viaturas=viaturas)
 
+@app.route("/viaturas/<int:viatura_id>")
+@login_required
+def viaturas_detalhe(viatura_id):
+    viatura = db.get_or_404(Viatura, viatura_id)
+    return render_template("viaturas/detalhe.html", viatura=viatura)
+
 @app.route("/veiculos/novo", methods=["GET", "POST"])
 @login_required
 def veiculos_novo():
@@ -198,13 +205,18 @@ def veiculos_novo():
             form.matricula.errors.append("Já existe uma viatura com esta matrícula.")
             return render_template("veiculos/novo.html", form=form)
 
+        nome_foto = guardar_foto(form.foto.data)
+
         nova_viatura = Viatura(
             matricula=matricula,
             marca=form.marca.data,
             modelo=form.modelo.data,
             ano=form.ano.data,
+            km_entrada=form.km_entrada.data,
             cliente_id=form.cliente_id.data,
+            foto_viatura=nome_foto,
         )
+
         db.session.add(nova_viatura)
         db.session.commit()
         flash("Registo de veículo de cliente adicionado com sucesso!", "success")
