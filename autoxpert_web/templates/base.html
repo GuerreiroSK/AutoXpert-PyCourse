@@ -59,8 +59,19 @@
              As nossas categorias (error, warn) traduzem-se para as do Bootstrap. -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for categoria, mensagem in messages %}
-                <div class="alert alert-{{ {'error': 'danger', 'warn': 'warning'}.get(categoria, categoria) }}"
-                     role="alert">{{ mensagem }}</div>
+                {% set classes_alerta = {
+                    'success': 'success',
+                    'error': 'danger',
+                    'warn': 'warning',
+                    'info': 'info',
+                    'danger': 'danger'
+                } %}
+                <div class="alert alert-{{ classes_alerta.get(categoria, 'info') }} alert-dismissible fade show"
+                     role="alert">
+                    {{ mensagem }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                            aria-label="Fechar"></button>
+                </div>
             {% endfor %}
         {% endwith %}
 
