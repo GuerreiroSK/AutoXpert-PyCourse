@@ -209,7 +209,8 @@ def veiculos_novo():
             form.matricula.errors.append("Já existe uma viatura com esta matrícula.")
             return render_template("veiculos/novo.html", form=form)
 
-        nome_foto = guardar_foto(form.foto.data)
+        nome_foto_antes = guardar_foto(form.foto.data)
+        nome_foto_depois = guardar_foto(form.foto_depois.data)
 
         nova_viatura = Viatura(
             matricula=matricula,
@@ -218,7 +219,8 @@ def veiculos_novo():
             ano=form.ano.data,
             km_entrada=form.km_entrada.data,
             cliente_id=form.cliente_id.data,
-            foto_viatura=nome_foto,
+            foto_viatura=nome_foto_antes,
+            foto_depois=nome_foto_depois,
         )
 
         db.session.add(nova_viatura)
