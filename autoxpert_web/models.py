@@ -59,6 +59,8 @@ class Viatura(db.Model):
     # Nome do ficheiro da foto (ex.: "3f2a...c1.jpg") dentro de UPLOAD_FOLDER.
     # Guarda-se só o nome, não o caminho completo, para a pasta poder mudar de sítio.
     foto_viatura = db.Column(db.String(255), nullable=True)
+    # Nome do ficheiro da fotografia depois da reparação.
+    foto_depois = db.Column(db.String(255), nullable=True)
 
     ordens = db.relationship("OrdemTrabalho", backref="viatura", lazy=True)
 

@@ -57,13 +57,22 @@ class VeiculoForm(FlaskForm):
         validators=[DataRequired(message="Selecione o cliente da viatura.")],
     )
     foto = FileField(
-        "Fotografia da viatura",
+        "Fotografia antes da reparação",
         validators=[
             FileAllowed(
                 ["jpg", "jpeg", "png", "webp"],
                 "A fotografia deve estar em formato JPG, JPEG, PNG ou WEBP.",
                 ),
             ],
+    )
+    foto_depois = FileField(
+        "Fotografia depois da reparação",
+        validators=[
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp"],
+                "A fotografia deve estar em formato JPG, JPEG, PNG ou WEBP.",
+            ),
+        ],
     )
     submit = SubmitField("Guardar")
 

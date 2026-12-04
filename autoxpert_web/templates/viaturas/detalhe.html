@@ -17,41 +17,85 @@
 
         <hr>
 
-        <h5>Fotografia</h5>
+        <h5>Fotografias da reparação</h5>
 
-        {% if viatura.foto_viatura %}
-            {% set caminho_foto = url_for('static', filename='uploads/viaturas/' ~ viatura.foto_viatura) %}
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h6>Antes da reparação</h6>
 
-            <img src="{{ caminho_foto }}"
-                 class="img-thumbnail"
-                 alt="Fotografia da viatura"
-                 style="max-width: 300px; cursor: pointer;"
-                 data-bs-toggle="modal"
-                 data-bs-target="#modalFoto">
+                {% if viatura.foto_viatura %}
+                    {% set caminho_antes = url_for('static', filename='uploads/viaturas/' ~ viatura.foto_viatura) %}
 
-            <div class="modal fade" id="modalFoto" tabindex="-1"
-                 aria-labelledby="modalFotoLabel" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="modalFotoLabel">
-                                Fotografia da viatura
-                            </h5>
-                            <button type="button" class="btn-close"
-                                    data-bs-dismiss="modal"
-                                    aria-label="Fechar"></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <img src="{{ caminho_foto }}"
-                                 class="img-fluid"
-                                 alt="Fotografia ampliada da viatura">
+                    <img src="{{ caminho_antes }}"
+                         class="img-thumbnail"
+                         alt="Fotografia antes da reparação"
+                         style="max-width: 300px; cursor: pointer;"
+                         data-bs-toggle="modal"
+                         data-bs-target="#modalFotoAntes">
+
+                    <div class="modal fade" id="modalFotoAntes" tabindex="-1"
+                         aria-labelledby="modalFotoAntesLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalFotoAntesLabel">
+                                        Antes da reparação
+                                    </h5>
+                                    <button type="button" class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Fechar"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{ caminho_antes }}"
+                                         class="img-fluid"
+                                         alt="Fotografia ampliada antes da reparação">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                {% else %}
+                    <p class="text-muted">Sem fotografia antes da reparação.</p>
+                {% endif %}
             </div>
-        {% else %}
-            <p class="text-muted">Esta viatura ainda não tem fotografia.</p>
-        {% endif %}
+
+            <div class="col-md-6">
+                <h6>Depois da reparação</h6>
+
+                {% if viatura.foto_depois %}
+                    {% set caminho_depois = url_for('static', filename='uploads/viaturas/' ~ viatura.foto_depois) %}
+
+                    <img src="{{ caminho_depois }}"
+                         class="img-thumbnail"
+                         alt="Fotografia depois da reparação"
+                         style="max-width: 300px; cursor: pointer;"
+                         data-bs-toggle="modal"
+                         data-bs-target="#modalFotoDepois">
+
+                    <div class="modal fade" id="modalFotoDepois" tabindex="-1"
+                         aria-labelledby="modalFotoDepoisLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalFotoDepoisLabel">
+                                        Depois da reparação
+                                    </h5>
+                                    <button type="button" class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Fechar"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{ caminho_depois }}"
+                                         class="img-fluid"
+                                         alt="Fotografia ampliada depois da reparação">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Sem fotografia depois da reparação.</p>
+                {% endif %}
+            </div>
+        </div>
 
         <a href="{{ url_for('viaturas_lista') }}"
            class="btn btn-secondary mt-3">

@@ -58,9 +58,10 @@ class TesteFotografiaViatura(unittest.TestCase):
             "cliente_id": str(self.cliente_id),
         }
 
-    def test_upload_valido_guarda_fotografia(self):
+    def test_upload_valido_guarda_duas_fotografias(self):
         dados = self.dados_validos()
-        dados["foto"] = (io.BytesIO(b"imagem-de-teste"), "viatura.jpg")
+        dados["foto"] = (io.BytesIO(b"imagem-antes"), "antes.jpg")
+        dados["foto_depois"] = (io.BytesIO(b"imagem-depois"), "depois.png")
 
         resposta = self.http.post(
             "/veiculos/novo",
@@ -68,6 +69,22 @@ class TesteFotografiaViatura(unittest.TestCase):
             content_type="multipart/form-data",
             follow_redirects=True,
         )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        viatura = Viatura.query.filter_by(matricula="AA-11-BB").first()
+        self.assertIsNotNone(viatura)
+
+        self.assertIsNotNone(viatura.foto_viatura)
+        self.assertIsNotNone(viatura.foto_depois)
+
+        caminho_antes = os.path.join(self.pasta.name, viatura.foto_viatura)
+        caminho_depois = os.path.join(self.pasta.name, viatura.foto_depois)
+
+        self.assertTrue(os.path.isfile(caminho_antes))
+        self.assertTrue(os.path.isfile(caminho_depois))
+
+        self.assertNotEqual(viatura.foto_viatura, viatura.foto_depois)
 
         self.assertEqual(resposta.status_code, 200)
 
@@ -96,7 +113,28 @@ class TesteFotografiaViatura(unittest.TestCase):
         self.assertEqual(Viatura.query.count(), 0)
         self.assertEqual(os.listdir(self.pasta.name), [])
 
-    def test_viatura_pode_ser_criada_sem_fotografia(self):
+    def test_upload_fotografia_depois_com_formato_invalido_e_rejeitado(self):
+        dados = self.dados_validos()
+        dados["foto_depois"] = (
+            io.BytesIO(b"ficheiro-invalido"),
+            "virus.exe",
+        )
+
+        resposta = self.http.post(
+            "/veiculos/novo",
+            data=dados,
+            content_type="multipart/form-data",
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn(
+            "A fotografia deve estar em formato JPG, JPEG, PNG ou WEBP.",
+            resposta.get_data(as_text=True),
+        )
+        self.assertEqual(Viatura.query.count(), 0)
+        self.assertEqual(os.listdir(self.pasta.name), [])
+
+    def test_viatura_pode_ser_criada_sem_fotografias(self):
         resposta = self.http.post(
             "/veiculos/novo",
             data=self.dados_validos(),
@@ -108,6 +146,7 @@ class TesteFotografiaViatura(unittest.TestCase):
         viatura = Viatura.query.filter_by(matricula="AA-11-BB").first()
         self.assertIsNotNone(viatura)
         self.assertIsNone(viatura.foto_viatura)
+        self.assertIsNone(viatura.foto_depois)
         self.assertEqual(os.listdir(self.pasta.name), [])
 
 

@@ -60,6 +60,17 @@
         <small class="text-muted">Formatos permitidos: JPG, JPEG, PNG e WEBP. Opcional.</small>
     </div>
 
+    <div class="campo {% if form.foto_depois.errors %}erro{% endif %}">
+        {{ form.foto_depois.label }}
+        {{ form.foto_depois(class="form-control", accept=".jpg,.jpeg,.png,.webp") }}
+        {% for erro in form.foto_depois.errors %}
+            <span class="msg-erro">{{ erro }}</span>
+        {% endfor %}
+        <small class="text-muted">
+            Formatos permitidos: JPG, JPEG, PNG e WEBP. Opcional.
+        </small>
+    </div>
+
     {{ form.submit(class="btn btn-primary", disabled=not form.cliente_id.choices) }}
     <a class="btn btn-outline-secondary" href="{{ url_for('viaturas_lista') }}">Cancelar</a>
 </form>
