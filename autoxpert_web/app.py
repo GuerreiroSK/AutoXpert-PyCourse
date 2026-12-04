@@ -139,8 +139,12 @@ def auth_login():
         # revelar a quem tenta entrar que emails têm conta.
         if u is None or not u.check_password(form.password.data):
             flash("Email ou password incorretos.", "error")
-            return render_template("auth/login.html", form=form)
+            # PRG: o POST termina sempre num redirect; a mensagem aparece no GET seguinte.
+            destino = destino_seguro(request.args.get("next"))
+            return redirect(url_for("auth_login", next=destino) if destino
+                            else url_for("auth_login"))
         login_user(u, remember=form.lembrar.data)
+        flash(f"Bem-vindo de volta, {u.nome}!", "success")
         # Extra: depois do login vai para o painel (ou para a página que queria abrir)
         destino = destino_seguro(request.args.get("next"))
         return redirect(destino or url_for("index"))

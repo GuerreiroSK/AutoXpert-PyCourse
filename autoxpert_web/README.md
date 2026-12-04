@@ -99,3 +99,72 @@ git add autoxpert_web
 git commit -m "Descrição curta"
 git push -u origin feature/o-meu-modulo     # e abrir o Pull Request (nunca push direto para a main)
 ```
+
+## Sessão 7 — Flash Messages e PRG (Pessoa D)
+
+### Flash Messages
+
+O `templates/base.html` apresenta as mensagens flash em todas as páginas. As categorias
+são convertidas para as classes de alerta do Bootstrap 5:
+
+| Categoria Flask | Classe Bootstrap |
+| --- | --- |
+| `success` | `alert-success` |
+| `error` | `alert-danger` |
+| `warn` | `alert-warning` |
+| `info` | `alert-info` |
+| `danger` | `alert-danger` |
+
+Todos os alertas incluem o botão de fechar (`btn-close` e `data-bs-dismiss="alert"`).
+
+### Padrão Post/Redirect/Get (PRG)
+
+Nas operações de registo, login, criação de serviços, orçamentos e viaturas, um POST
+válido é concluído com um redirect. As mensagens flash são apresentadas no GET seguinte.
+Assim, atualizar a página de destino não volta a enviar o formulário nem cria registos
+repetidos. Os dados inválidos continuam a ser apresentados no formulário para correção,
+sem serem guardados na base de dados.
+
+### Testes da Pessoa D
+
+Executar na pasta `autoxpert_web/`:
+
+```bash
+python -m unittest tests.test_prg_flash -v
+```
+
+O ficheiro `tests/test_prg_flash.py` verifica o mapeamento e fecho dos alertas, os redirects
+depois de POST, a apresentação das mensagens no GET seguinte e a manutenção da contagem
+da base de dados quando o GET é repetido.
+
+### Guião da demonstração final
+
+Preparação antes da apresentação:
+
+1. Arrancar a aplicação seguindo as instruções da secção **Arrancar**.
+2. Confirmar que existem pelo menos 9 orçamentos de teste, para ser possível demonstrar
+   mais do que uma página (a paginação usa 8 registos por página).
+3. Confirmar que existe pelo menos uma viatura com uma fotografia carregada.
+4. Ter uma conta de utilizador disponível para iniciar sessão.
+
+Demonstração, pela ordem sugerida:
+
+1. **Flash Messages:** provocar uma operação com sucesso e mostrar o alerta verde; mostrar
+   também uma mensagem de validação/erro e fechar um alerta no botão `x`.
+2. **PRG no registo/login:** submeter um registo ou iniciar sessão e mostrar que o POST
+   responde com redirect (302) e que a mensagem aparece na página carregada a seguir.
+3. **PRG nos serviços:** criar um serviço, atualizar a página da listagem e confirmar que
+   continua a existir apenas um registo criado.
+4. **PRG nos orçamentos:** criar um orçamento e repetir o GET da listagem; confirmar que a
+   contagem não aumenta.
+5. **PRG nas viaturas:** criar uma viatura, repetir o GET da listagem e confirmar que não
+   é criada uma segunda viatura com a mesma submissão.
+6. **Filtro e paginação de orçamentos:** abrir `/orcamentos`, escolher um estado no filtro,
+   avançar para a página seguinte e confirmar que o estado selecionado permanece na URL
+   (por exemplo, `?estado=Pendente&pagina=2`). Mostrar que existem mais de 8 orçamentos.
+7. **Fotografia da viatura:** abrir o detalhe de uma viatura e apresentar a fotografia.
+
+Nota: os pontos 6 e 7 usam o filtro/paginação e a foto das viaturas, feitos pelas outras
+partes do grupo e já integrados no `main`. A Pessoa D não altera esses módulos; o guião
+inclui-os porque fazem parte da demonstração global do enunciado da Sessão 7. Para ter
+mais de 8 orçamentos, corre `python3 seed.py` (cria 11).

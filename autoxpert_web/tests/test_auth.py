@@ -119,11 +119,13 @@ class TesteAutenticacao(unittest.TestCase):
 
     def test_password_errada_e_email_inexistente_dao_a_mesma_mensagem(self):
         self.criar_utilizador()
-        erradas = (self.entrar(password="password-errada-1"),
-                   self.entrar(email="ninguem@exemplo.pt"))
-        for resposta in erradas:
-            html = resposta.get_data(as_text=True)
-            self.assertEqual(resposta.status_code, 200)
+        # Um pedido de cada vez: a mensagem flash só aparece no GET seguinte ao POST
+        # e é consumida aí, por isso cada tentativa tem de ser seguida do seu GET.
+        for tentativa in ({"password": "password-errada-1"},
+                          {"email": "ninguem@exemplo.pt"}):
+            resposta = self.entrar(**tentativa)
+            self.assertEqual(resposta.status_code, 302)
+            html = self.http.get(resposta.headers["Location"]).get_data(as_text=True)
             self.assertIn("Email ou password incorretos.", html)
         self.assertEqual(self.http.get("/clientes").status_code, 302)
 
