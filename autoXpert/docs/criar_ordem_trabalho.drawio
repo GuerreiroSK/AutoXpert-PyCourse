@@ -1,0 +1,133 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="seq-criar-ot" name="Criar Ordem de Trabalho">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="titulo" value="Diagrama de Sequência — Criar Ordem de Trabalho" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="10" width="980" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="frame_alt" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;width=50;height=25;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="30" y="370" width="980" height="355" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lbl_tecnico" value="Técnico" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="55" width="80" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_tecnico" value="" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;participant=umlActor;size=60;" vertex="1" parent="1">
+          <mxGeometry x="85" y="80" width="30" height="680" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_mainwindow" value="MainWindow" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="100" width="120" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_ot" value="OrdemDeTrabalho" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="100" width="120" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_bd" value="BD SQLite" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="100" width="120" height="660" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m1" value="1. clicar &quot;Nova OT&quot;" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="170" as="sourcePoint"/>
+            <mxPoint x="380" y="170" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. validar token JWT" style="html=1;align=left;spacingLeft=6;verticalAlign=middle;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="195" as="sourcePoint"/>
+            <mxPoint x="380" y="225" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="430" y="195"/>
+              <mxPoint x="430" y="225"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. mostrar formulário" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="255" as="sourcePoint"/>
+            <mxPoint x="100" y="255" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. preencher dados da OT" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="290" as="sourcePoint"/>
+            <mxPoint x="380" y="290" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. validar campos obrigatórios" style="html=1;align=left;spacingLeft=6;verticalAlign=middle;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="315" as="sourcePoint"/>
+            <mxPoint x="380" y="345" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="430" y="315"/>
+              <mxPoint x="430" y="345"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="guarda_ok" value="[campos obrigatórios preenchidos]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="115" y="373" width="240" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="m6" value="6. inserir_ot(dados)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="420" as="sourcePoint"/>
+            <mxPoint x="660" y="420" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. SQL INSERT" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660" y="455" as="sourcePoint"/>
+            <mxPoint x="920" y="455" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="8. confirmação" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920" y="490" as="sourcePoint"/>
+            <mxPoint x="660" y="490" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="9. OT criada" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660" y="525" as="sourcePoint"/>
+            <mxPoint x="380" y="525" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="10. actualizar lista de OTs no ecrã" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="560" as="sourcePoint"/>
+            <mxPoint x="100" y="560" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="separador_alt" value="" style="html=1;endArrow=none;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="590" as="sourcePoint"/>
+            <mxPoint x="1010" y="590" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="guarda_erro" value="[campos obrigatórios em falta]" style="text;html=1;align=left;verticalAlign=middle;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="115" y="595" width="240" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="m11" value="11. mensagem de erro" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="640" as="sourcePoint"/>
+            <mxPoint x="100" y="640" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="12. formulário volta ao estado inicial" style="html=1;align=left;spacingLeft=6;verticalAlign=middle;endArrow=block;endFill=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="665" as="sourcePoint"/>
+            <mxPoint x="380" y="695" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="430" y="665"/>
+              <mxPoint x="430" y="695"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
