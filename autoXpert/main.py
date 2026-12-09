@@ -236,6 +236,7 @@ def main():
 
     raiz = tk.Tk()
     aplicar_tema(raiz)
+    raiz.withdraw()
 
     conn = get_connection()
 
@@ -247,21 +248,26 @@ def main():
         "primeiro_acesso": total_utilizadores == 0,
         "tentativas": 0,
         "aplicacao": None,
-        "autenticacao": None
+        "autenticacao": None,
+        "janela_autenticacao": None
     }
-
-    def limpar_janela():
-        # Remove todos os elementos visuais da janela atual.
-        for widget in raiz.winfo_children():
-            widget.destroy()
 
     def mostrar_autenticacao(primeiro_acesso):
         estado["primeiro_acesso"] = primeiro_acesso
 
-        limpar_janela()
+        # Fecha a janela de autenticação anterior, se existir.
+        if estado["janela_autenticacao"] is not None:
+            estado["janela_autenticacao"].destroy()
+
+        # Cria uma janela independente para o login.
+        janela = tk.Toplevel(raiz)
+        janela.title("AutoXpert - Autenticação")
+        janela.protocol("WM_DELETE_WINDOW", raiz.destroy)
+
+        estado["janela_autenticacao"] = janela
 
         estado["autenticacao"] = AutenticacaoView(
-            raiz,
+            janela,
             primeiro_acesso,
             ao_submeter
         )
@@ -275,10 +281,12 @@ def main():
         # Validamos o token antes de abrir os módulos.
         validar_token(token)
 
-        limpar_janela()
+        estado["janela_autenticacao"].destroy()
+        estado["janela_autenticacao"] = None
 
         try:
             estado["aplicacao"] = AplicacaoAutoXpert(raiz, token)
+            raiz.deiconify()
         except Exception as erro:
             messagebox.showerror(
                 "AutoXpert",
@@ -316,7 +324,7 @@ def main():
             messagebox.showinfo(
                 "AutoXpert",
                 "Administrador criado com sucesso. Já pode iniciar sessão.",
-                parent=raiz
+                parent=estado["janela_autenticacao"]
             )
 
             mostrar_autenticacao(False)
@@ -336,7 +344,7 @@ def main():
                 messagebox.showerror(
                     "AutoXpert",
                     "Número máximo de tentativas atingido.",
-                    parent=raiz
+                    parent=estado["janela_autenticacao"]
                 )
                 raiz.destroy()
                 return
@@ -350,10 +358,8 @@ def main():
         # Credenciais corretas: abrir a aplicação com o perfil do utilizador.
         iniciar_aplicacao(utilizador)
 
-    # Mostra o formulário adequado ao estado da base de dados.
+    # Apresenta a janela de autenticação, mantendo a principal escondida.
     mostrar_autenticacao(estado["primeiro_acesso"])
-
-    raiz.deiconify()
 
     try:
         raiz.mainloop()
