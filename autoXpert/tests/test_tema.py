@@ -133,6 +133,7 @@ class TestTema(unittest.TestCase):
         ligacao.execute.return_value.fetchone.return_value = [1]
 
         with patch("tkinter.Tk", return_value=raiz), \
+                patch("tkinter.Toplevel", return_value=MagicMock()), \
                 patch("db.connection.inicializar_bd"), \
                 patch("db.connection.get_connection", return_value=ligacao), \
                 patch("src.views.tema.aplicar_tema") as aplicar, \
