@@ -262,7 +262,6 @@ def main():
         # Cria uma janela independente para o login.
         janela = tk.Toplevel(raiz)
         janela.title("AutoXpert - Autenticação")
-        janela.transient(raiz)
         janela.protocol("WM_DELETE_WINDOW", raiz.destroy)
 
         estado["janela_autenticacao"] = janela
