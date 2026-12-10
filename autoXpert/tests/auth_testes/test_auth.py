@@ -107,10 +107,10 @@ class TesteAuth(unittest.TestCase):
         self.assertEqual(dados["perfil"], "tecnico")
         self.assertEqual(dados["iss"], "autoxpert")
 
-    def test_token_dura_8_horas(self):
+    def test_token_dura_1_hora(self):
         dados = auth.validar_token(auth.criar_token("ana", "tecnico"))
         duracao = dados["exp"] - dados["iat"]
-        self.assertEqual(duracao, int(datetime.timedelta(hours=8).total_seconds()))
+        self.assertEqual(duracao, int(datetime.timedelta(hours=1).total_seconds()))
 
     def test_token_adulterado_e_recusado(self):
         token = auth.criar_token("ana", "tecnico")
