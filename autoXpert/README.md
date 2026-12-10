@@ -140,6 +140,26 @@ ttk.Button(pai, text="Eliminar", style="Perigo.TButton", command=eliminar)
 - **Erros nas views:** as regras levantam `ValueError`; a view mostra-os sempre através de `estilo.py` (uma caixa de aviso), nunca com `messagebox` diretamente.
 - **Código:** só o que demos no curso (sem `lambda`, `dataclass`, anotações de tipos, `*args`...).
 
+## Sessão e perfis (JWT + RBAC)
+
+- Ao iniciar sessão, `criar_token(login, perfil)` (em `src/auth.py`) emite um token JWT
+  assinado com HS256 que **expira ao fim de 8 horas**.
+- `validar_token(token)` verifica a assinatura, a expiração e o emissor. Se o token for
+  inválido ou tiver expirado, levanta uma exceção do PyJWT, que o `src/rbac.py` converte em
+  `PermissionError`.
+- Cada operação restrita dos controllers usa o decorador `@require_perfil(...)`, que valida
+  o token antes de executar o método.
+
+| Área | Administrador | Rececionista | Técnico |
+|---|---|---|---|
+| Clientes | sim | sim | **não** |
+| Faturas (gerir) | sim | sim | **não** |
+| Relatório mensal de faturação | sim | **não** | **não** |
+| Técnicos | sim | **não** | **não** |
+
+A chave que assina os tokens vem da variável de ambiente `AUTOXPERT_SECRET`. Se não existir,
+é gerada uma aleatória em cada arranque e as sessões terminam quando o programa fecha.
+
 ## Log de alterações — Auditoria segura (Lab 2)
 
 Antes de abrir o AutoXpert, configure no ambiente do laboratório

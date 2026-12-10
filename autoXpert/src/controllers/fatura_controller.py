@@ -58,6 +58,6 @@ class FaturaController:
         return self.service.eliminar(id_fatura)
 
     # EXPORT - Exportar relatório mensal para Excel
-    @require_perfil("administrador", "rececionista")
+    @require_perfil("administrador")
     def exportar_relatorio_mensal(self, mes, ano):
         return self.service.exportar_relatorio_mensal(mes, ano)
