@@ -54,6 +54,8 @@ from src.views.menu_principal_view import MenuPrincipalView
 from src.views.tema import aplicar_tema
 from src.views.autenticacao_view import AutenticacaoView
 
+from seed_utilizadores import criar_utilizadores_teste
+
 
 class AplicacaoAutoXpert:
     # Liga todas as camadas (repositório -> service -> controller -> view) de cada
@@ -146,7 +148,11 @@ class AplicacaoAutoXpert:
                 ("Ordens de trabalho", self.abrir_ots),
             ]
         
-        # Cria o menu principal e disponibiliza a função de consulta do sumário.
+        # Remove os elementos gráficos da sessão anterior.
+        for widget in raiz.winfo_children():
+            widget.destroy()
+
+        # Cria o menu principal da nova sessão.
         MenuPrincipalView(raiz, entradas, self.obter_sumario)
 
     # Obtém as estatísticas necessárias para o painel de sumário.
@@ -230,11 +236,49 @@ class AplicacaoAutoXpert:
 # Quantas vezes se pode errar no login antes de a aplicação fechar
 MAX_TENTATIVAS_LOGIN = 3
 
+def fechar_janelas_secundarias(raiz):
+    for janela in raiz.winfo_children():
+        if isinstance(janela, tk.Toplevel):
+            janela.destroy()
 
 def main():
     inicializar_bd()
+    criar_utilizadores_teste()
 
     raiz = tk.Tk()
+
+    reportar_erro_original = raiz.report_callback_exception
+
+    def tratar_erro_callback(tipo, valor, traceback):
+        if isinstance(valor, PermissionError):
+            if str(valor) == "Sessão expirada.":
+                messagebox.showwarning(
+                    "Sessão expirada",
+                    "A sua sessão expirou. Inicie sessão novamente.",
+                    parent=raiz
+                )
+
+                fechar_janelas_secundarias(raiz)
+                raiz.withdraw()
+
+                if estado["aplicacao"] is not None:
+                    estado["aplicacao"].fechar()
+                    estado["aplicacao"] = None
+
+                mostrar_autenticacao(False)
+                return
+
+            messagebox.showwarning(
+                "Sessão ou permissões",
+                str(valor),
+                parent=raiz
+            )
+            return
+
+        reportar_erro_original(tipo, valor, traceback)
+
+    raiz.report_callback_exception = tratar_erro_callback
+
     aplicar_tema(raiz)
     raiz.withdraw()
 
