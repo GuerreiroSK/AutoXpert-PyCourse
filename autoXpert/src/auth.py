@@ -80,7 +80,7 @@ def criar_token(login: str, perfil: str) -> str:
     payload = {
         "sub": login, "perfil": perfil,
         "iat": agora,
-        "exp": agora + datetime.timedelta(hours=1),
+        "exp": agora + datetime.timedelta(hours=8),
         "iss": "autoxpert",
     }
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")

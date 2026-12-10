@@ -72,20 +72,26 @@ class TestFaturaController(unittest.TestCase):
         self.controller.atualizar_fatura("fatura")
         self.controller.marcar_fatura_como_paga(1, "2026-11-20", "Dinheiro")
         self.controller.eliminar_fatura(1)
-        self.controller.exportar_relatorio_mensal(11, 2026)
 
         self.servico.atualizar.assert_called_once_with("fatura")
         self.servico.marcar_como_paga.assert_called_once_with(
             1, "2026-11-20", "Dinheiro"
         )
         self.servico.eliminar.assert_called_once_with(1)
-        self.servico.exportar_relatorio_mensal.assert_called_once_with(11, 2026)
-
         self.servico.registar.assert_called_once()
         self.servico.gerar_por_ot.assert_called_once_with(1)
         self.servico.listar_todos.assert_called_once()
         self.servico.obter_por_id.assert_called_once_with(1)
         self.servico.obter_detalhe.assert_called_once_with(1)
+
+    @patch("src.rbac.validar_token")
+    def test_rececionista_nao_exporta_relatorio_financeiro(self, mock_validar):
+        mock_validar.return_value = {"perfil": "rececionista"}
+
+        with self.assertRaises(PermissionError):
+            self.controller.exportar_relatorio_mensal(11, 2026)
+
+        self.servico.exportar_relatorio_mensal.assert_not_called()
 
     # --------------------------------------------------
     # Testes de acesso do técnico
